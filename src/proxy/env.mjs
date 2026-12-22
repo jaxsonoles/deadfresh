@@ -19,7 +19,7 @@ export function proxyEnv(proxyUrl, ca) {
     NO_PROXY,
     no_proxy: NO_PROXY,
     NODE_USE_ENV_PROXY: '1',
-    DEADTEST: '1',
+    DEADFRESH: '1',
   };
   if (ca) {
     env.NODE_EXTRA_CA_CERTS = ca.certPath;

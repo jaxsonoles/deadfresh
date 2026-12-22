@@ -35,7 +35,7 @@ const g = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${r
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** Words that tell a customer something went wrong. Matched case-insensitively with word boundaries. */
-const BIN = fileURLToPath(new URL('../../bin/deadtest.mjs', import.meta.url));
+const BIN = fileURLToPath(new URL('../../bin/deadfresh.mjs', import.meta.url));
 const FAIL_RE = /\b(?:couldn't|could not|can't|cannot|can not|unable to|failed|failure|fails|try again|retry|unavailable|not available|isn't available|not responding|went wrong|sorry|problem|problems|timed out|time out|took too long|taking longer|didn't go through|did not go through|declined|offline|is down|temporarily|unknown|lost connection|no connection|not (?:been )?(?:charged|saved|sent|completed|placed|loaded)|error|errors|oops|unreachable|(?:did not|didn't) (?:get|receive) a (?:reply|response)|no (?:reply|response) from)\b/i;
 /** Softer words that tell a customer something is pending or degraded (enough to avoid false-success). */
 const NOTICE_RE = /\b(?:late|later|delay|delayed|delays|queued|pending|shortly|not yet|will be sent|may arrive|will arrive|we'll send|we will send|we'll email|we will email|saved prices|stale|cached|out of date|limited|please)\b/i;
@@ -51,7 +51,7 @@ const RAW_PATTERNS = [
   /\bfetch failed\b/, /\bFailed to fetch\b/, /NetworkError when attempting to fetch resource/, /The operation was aborted[^.]{0,20}/,
   /\bsignal timed out\b/, /\bsocket hang up\b/, /Request failed with status code \d{3}/,
   /\bInternal Server Error\b/i, /\b(?:502 Bad Gateway|503 Service (?:Temporarily )?Unavailable|504 Gateway Time-?out)\b/i,
-  /\b(?:service_unavailable|rate_limited|deadtest_write_blocked|internal_error)\b/,
+  /\b(?:service_unavailable|rate_limited|deadfresh_write_blocked|internal_error)\b/,
   /\bat (?:async )?[\w$.<>]+ \((?:file:\/\/|node:|\/|[A-Za-z]:\\|https?:\/\/)[^\s)]*:\d+:\d+\)/, /\b[\w-]+\.(?:m?js|cjs|ts|tsx|jsx|py|rb):\d+:\d+\b/,
   /Traceback \(most recent call last\)/, /<!DOCTYPE html|<\/?(?:html|head|body|div)\b[^>]*>/i, /\{\s*"[A-Za-z_]+"\s*:\s*["{\[\dtfn]/,
 ];
@@ -710,10 +710,10 @@ export function shellWord(s) {
  */
 export function recheckCommand(cs, { configPath } = {}) {
   const c = cs || {};
-  // Not `npx deadtest`: this package is not on npm, and npx would fetch a stranger's package of that name.
+  // Not `npx deadfresh`: this package is not on npm, and npx would fetch a stranger's package of that name.
   return `node ${shellWord(BIN)} run --case ${shellWord(c.id)}`
     + (c.cutAt && c.cutAt !== 'start' ? ` --cut-at ${shellWord(c.cutAt)}` : '')
-    + (configPath && !/(?:^|[\\/])deadtest\.config\.mjs$/.test(configPath) ? ` --config ${shellWord(configPath)}` : '');
+    + (configPath && !/(?:^|[\\/])deadfresh\.config\.mjs$/.test(configPath) ? ` --config ${shellWord(configPath)}` : '');
 }
 
 /**
@@ -743,13 +743,13 @@ export function fixPromptOf(cs, { configPath } = {}) {
     const L = [];
     L.push(`Fix this: ${headline}.`);
     L.push('');
-    L.push(`DeadTest replayed the "${c.journey || 'main'}" journey with ${host} (the ${ROLES[role] || ROLES.other}) broken from ${c.cutAt && c.cutAt !== 'start' ? `the step "${c.cutAt}"` : 'the start'}: it ${fault}.`);
+    L.push(`DeadFresh replayed the "${c.journey || 'main'}" journey with ${host} (the ${ROLES[role] || ROLES.other}) broken from ${c.cutAt && c.cutAt !== 'start' ? `the step "${c.cutAt}"` : 'the start'}: it ${fault}.`);
     L.push('');
     if (findings.length) {
       L.push('What the customer saw:');
       for (const f of findings.slice(0, 3)) L.push(`- ${f.title}.${detailWords ? ` ${sentences(f.detail, detailWords)}` : ''}`);
     } else {
-      L.push('What the customer saw: nothing wrong. DeadTest found no problem in this case.');
+      L.push('What the customer saw: nothing wrong. DeadFresh found no problem in this case.');
     }
     L.push('');
     L.push('Evidence:');

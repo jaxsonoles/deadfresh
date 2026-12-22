@@ -1,8 +1,8 @@
-// Accepted failures: deadtest.known.json (committed). See docs/ARCHITECTURE.md "Report".
+// Accepted failures: deadfresh.known.json (committed). See docs/ARCHITECTURE.md "Report".
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
 
-export const KNOWN_FILE = 'deadtest.known.json';
+export const KNOWN_FILE = 'deadfresh.known.json';
 
 export function emptyKnown() { return { version: 1, accepted: {} }; }
 

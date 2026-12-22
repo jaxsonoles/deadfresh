@@ -52,8 +52,8 @@ async function createCAPair() {
   cert.validity.notBefore = new Date(now - 24 * 3600e3);
   cert.validity.notAfter = new Date(now + 10 * 365 * 24 * 3600e3);
   const attrs = [
-    { name: 'commonName', value: 'DeadTest Local CA' },
-    { name: 'organizationName', value: 'DeadTest' },
+    { name: 'commonName', value: 'DeadFresh Local CA' },
+    { name: 'organizationName', value: 'DeadFresh' },
   ];
   cert.setSubject(attrs);
   cert.setIssuer(attrs);
@@ -136,7 +136,7 @@ async function doEnsureCA(dir) {
   const bundlePath = path.join(dir, BUNDLE_FILE);
   const { cert, key } = (await loadCA(certPath, keyPath)) || (await withLock(dir, () => createOrLoad(certPath, keyPath)));
   try { await fs.chmod(keyPath, 0o600); } catch {}
-  const bundle = `${await systemRoots()}\n\n# DeadTest Local CA\n${cert.trim()}\n`;
+  const bundle = `${await systemRoots()}\n\n# DeadFresh Local CA\n${cert.trim()}\n`;
   let existing = null;
   try { existing = await fs.readFile(bundlePath, 'utf8'); } catch {}
   if (existing !== bundle) {
@@ -190,8 +190,8 @@ export function createLeafFactory(ca) {
     const now = Date.now();
     cert.validity.notBefore = new Date(now - 24 * 3600e3);
     cert.validity.notAfter = new Date(now + 200 * 24 * 3600e3);
-    const cn = host.length <= 64 ? host : 'deadtest-leaf';
-    cert.setSubject([{ name: 'commonName', value: cn }, { name: 'organizationName', value: 'DeadTest' }]);
+    const cn = host.length <= 64 ? host : 'deadfresh-leaf';
+    cert.setSubject([{ name: 'commonName', value: cn }, { name: 'organizationName', value: 'DeadFresh' }]);
     cert.setIssuer(caCert.subject.attributes);
     const altName = net.isIP(host) ? { type: 7, ip: host } : { type: 2, value: host };
     cert.setExtensions([

@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ensureCA, createLeafFactory } from '../../src/proxy/ca.mjs';
 
-export async function tmpDir(prefix = 'deadtest-proxy-') {
+export async function tmpDir(prefix = 'deadfresh-proxy-') {
   return fs.mkdtemp(path.join(os.tmpdir(), prefix));
 }
 

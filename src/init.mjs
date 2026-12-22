@@ -1,14 +1,14 @@
-// Project inspection, draft config and `deadtest init`.
+// Project inspection, draft config and `deadfresh init`.
 // Never reads .env files with values. Only *example* env files, and only key names.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG_FILE } from './config.mjs';
 
-export const BIN_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'deadtest.mjs');
+export const BIN_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'deadfresh.mjs');
 
 const ENV_EXAMPLES = ['.env.example', '.env.sample', '.env.template', '.env.dist', 'env.example', 'example.env', '.env.defaults'];
-const SKIP_DIRS = new Set(['node_modules', '.git', '.hg', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.output', '.deadtest', 'coverage',
+const SKIP_DIRS = new Set(['node_modules', '.git', '.hg', 'dist', 'build', 'out', '.next', '.nuxt', '.svelte-kit', '.output', '.deadfresh', 'coverage',
   'venv', '.venv', 'env', '__pycache__', '.tox', 'vendor', 'target', '.cache', '.turbo', '.vercel', 'public', 'static', 'test', 'tests', '__tests__', 'e2e', 'fixtures']);
 const SRC_EXT = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.vue', '.svelte', '.astro', '.py', '.rb', '.go', '.php', '.html']);
 const MAX_FILES = 4000;
@@ -210,7 +210,7 @@ export async function inspectProject(dir) {
     const t = readText(path.join(dir, f));
     if (t) {
       info.compose = { file: f, ...composeInfo(t) };
-      info.notes.push(`${f} found (${info.compose.services.join(', ') || 'no services parsed'}). DeadTest needs the app process itself to use its proxy, so start the web app directly and keep databases in compose.`);
+      info.notes.push(`${f} found (${info.compose.services.join(', ') || 'no services parsed'}). DeadFresh needs the app process itself to use its proxy, so start the web app directly and keep databases in compose.`);
       if (!info.port && info.compose.ports.length) info.port = info.compose.ports[0];
       break;
     }
@@ -226,7 +226,7 @@ export async function inspectProject(dir) {
   for (const k of info.envKeys) for (const [re, host, role] of ENV_HINTS) if (re.test(k)) addHost(host, `env ${k}`, role);
   let secretEnv = [];
   try { secretEnv = readdirSync(dir).filter((n) => isSecretEnvFile(n)); } catch { /* ignore */ }
-  if (secretEnv.length) info.notes.push(`Found ${secretEnv.join(', ')}. DeadTest did not open ${secretEnv.length > 1 ? 'them' : 'it'}. Your app still reads ${secretEnv.length > 1 ? 'them' : 'it'} when it starts.`);
+  if (secretEnv.length) info.notes.push(`Found ${secretEnv.join(', ')}. DeadFresh did not open ${secretEnv.length > 1 ? 'them' : 'it'}. Your app still reads ${secretEnv.length > 1 ? 'them' : 'it'} when it starts.`);
 
   // Source scan for https:// literals and PORT handling.
   let portLiteral = null;
@@ -257,13 +257,13 @@ export async function inspectProject(dir) {
 
 const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
-/** Draft deadtest.config.mjs source from inspectProject() output. */
+/** Draft deadfresh.config.mjs source from inspectProject() output. */
 export function draftConfig(info) {
   const roles = info.hosts.filter((h) => !h.host.includes('*')).slice(0, 12);
   const writeHosts = info.hosts.filter((h) => ['payments', 'email', 'orders'].includes(h.role) && !h.host.includes('*'));
   const lines = [];
-  lines.push('// DeadTest config. Docs: docs/ARCHITECTURE.md in the deadtest package.');
-  lines.push('// Draft written by `deadtest init`. Check start, url and the journey before the first run.');
+  lines.push('// DeadFresh config. Docs: docs/ARCHITECTURE.md in the deadfresh package.');
+  lines.push('// Draft written by `deadfresh init`. Check start, url and the journey before the first run.');
   lines.push('export default {');
   lines.push(`  name: ${q(info.name)},`);
   lines.push(`  start: ${q(info.start || 'npm start')},${info.start ? '' : ' // TODO: the command that starts your app'}`);
@@ -276,7 +276,7 @@ export function draftConfig(info) {
   lines.push(`  ready: ${q(info.ready)},`);
   lines.push('  // setup: \'npm run db:reset\', // runs before every app start so each case begins clean');
   if (info.envKeys.length) lines.push(`  // env: { }, // your app's env example lists: ${info.envKeys.slice(0, 12).join(', ')}${info.envKeys.length > 12 ? ', ...' : ''}`);
-  lines.push('  // Real hosts that may receive POST/PUT/PATCH/DELETE. DeadTest blocks writes to every other real host,');
+  lines.push('  // Real hosts that may receive POST/PUT/PATCH/DELETE. DeadFresh blocks writes to every other real host,');
   lines.push('  // because it deliberately double-submits. Prefer upstreams to a sandbox or a local stand-in.');
   lines.push(`  allowWrites: [],${writeHosts.length ? ` // only if you use a test account: ${writeHosts.map((h) => q(h.host)).join(', ')}` : ''}`);
   lines.push("  upstreams: { /* 'api.stripe.com': 'http://127.0.0.1:12111' */ },");
@@ -316,7 +316,7 @@ export const JOURNEY_GUIDE = `How to write a journey
 - Add { retry: true } to steps an impatient user would press twice (Pay, Submit, Send). This is how double charges are found.
 - keep('name', () => read a value) records state that must survive a failure and a reload, such as a cart count or a draft.
 - Writes to real hosts are blocked unless listed in allowWrites. Point payment and email hosts at a sandbox or stand-in with upstreams.
-- Then: deadtest_discover to see which hosts the journey touches, then deadtest_rehearse.`;
+- Then: deadfresh_discover to see which hosts the journey touches, then deadfresh_rehearse.`;
 
 /**
  * Inspect and optionally write a draft config. Never overwrites.
@@ -333,24 +333,24 @@ export async function setupProject(dir, { write = false } = {}) {
   return { info, configPath, exists, written, source, guide: JOURNEY_GUIDE };
 }
 
-/** Add `.deadtest/` to .gitignore if missing. Returns true when changed. */
+/** Add `.deadfresh/` to .gitignore if missing. Returns true when changed. */
 export function ensureGitignore(dir) {
   const p = path.join(dir, '.gitignore');
   const cur = existsSync(p) ? readFileSync(p, 'utf8') : '';
-  if (cur.split(/\r?\n/).some((l) => /^\/?\.deadtest\/?$/.test(l.trim()))) return false;
-  appendFileSync(p, `${cur && !cur.endsWith('\n') ? '\n' : ''}.deadtest/\n`);
+  if (cur.split(/\r?\n/).some((l) => /^\/?\.deadfresh\/?$/.test(l.trim()))) return false;
+  appendFileSync(p, `${cur && !cur.endsWith('\n') ? '\n' : ''}.deadfresh/\n`);
   return true;
 }
 
 /** One-line MCP install commands. */
 export function mcpInstallText(binPath = BIN_PATH) {
-  const json = JSON.stringify({ mcpServers: { deadtest: { command: 'node', args: [binPath, 'mcp'] } } }, null, 2);
-  return [`Claude Code:  claude mcp add deadtest -- node ${binPath} mcp`,
-    `Codex:        codex mcp add deadtest -- node ${binPath} mcp`,
+  const json = JSON.stringify({ mcpServers: { deadfresh: { command: 'node', args: [binPath, 'mcp'] } } }, null, 2);
+  return [`Claude Code:  claude mcp add deadfresh -- node ${binPath} mcp`,
+    `Codex:        codex mcp add deadfresh -- node ${binPath} mcp`,
     `Other clients (Cursor, Antigravity, T3 Code), add to mcp.json:\n${json}`].join('\n');
 }
 
-/** `deadtest init` */
+/** `deadfresh init` */
 export async function init(dir) {
   const res = await setupProject(dir, { write: true });
   const gitignore = ensureGitignore(dir);

@@ -56,7 +56,7 @@ function buildFixtureRun(runId) {
     problem: null,
     startedAt: '2026-12-16T10:00:00.000Z',
     finishedAt: '2026-12-16T10:01:12.000Z',
-    configPath: '/tmp/deadtest.config.mjs',
+    configPath: '/tmp/deadfresh.config.mjs',
     hosts: [
       {
         host: 'api.paylane.test',
@@ -164,8 +164,8 @@ function buildFixtureRun(runId) {
 }
 
 test('panel server endpoints, Range requests, security guards, SSE, and CLI spawning', async (t) => {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'deadtest-panel-srv-'));
-  const outDir = path.join(tmpRoot, '.deadtest');
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'deadfresh-panel-srv-'));
+  const outDir = path.join(tmpRoot, '.deadfresh');
   const runId = '20261216-100000';
   const runDir = path.join(outDir, 'runs', runId);
   const clipsDir = path.join(runDir, 'clips');
@@ -197,7 +197,7 @@ setInterval(() => {}, 1000);
 
   const panel = await startPanel({
     outDir,
-    configPath: path.join(tmpRoot, 'deadtest.config.mjs'),
+    configPath: path.join(tmpRoot, 'deadfresh.config.mjs'),
     port: 0,
     host: '127.0.0.1',
     cliPath: mockCliPath,
@@ -431,7 +431,7 @@ setInterval(() => {}, 1000);
     assert.deepEqual(spawnedArgs, [
       'run',
       '--run-id', startJson.runId,
-      '--config', path.join(tmpRoot, 'deadtest.config.mjs'),
+      '--config', path.join(tmpRoot, 'deadfresh.config.mjs'),
       '--host', 'api.paylane.test',
       '--fault', 'ghost',
       '--case', 'checkout--api.paylane.test--ghost',
@@ -574,9 +574,9 @@ setInterval(() => {}, 1000);
 });
 
 test('Stop lets the CLI finish its own cleanup, and only forces it after the grace time', async (t) => {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'deadtest-panel-stop-'));
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'deadfresh-panel-stop-'));
   t.after(() => fsp.rm(tmpRoot, { recursive: true, force: true }));
-  const outDir = path.join(tmpRoot, '.deadtest');
+  const outDir = path.join(tmpRoot, '.deadfresh');
   const ready = path.join(tmpRoot, 'ready');
   const mark = path.join(tmpRoot, 'mark');
   // Like the real CLI: the first SIGTERM starts a cleanup that takes a while (app grace, stand-ins, browser), a second one quits at once.

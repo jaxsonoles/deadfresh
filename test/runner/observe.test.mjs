@@ -136,7 +136,7 @@ test('cursor: drawn, ripple on click, invisible to observe and to the app, survi
   const before = await observePage(page, { gapMs: 10 });
   await page.mouse.move(100, 100);
   const hostInfo = () => page.evaluate(() => {
-    const h = document.querySelector('[data-deadtest-cursor]');
+    const h = document.querySelector('[data-deadfresh-cursor]');
     if (!h) return null;
     const cs = getComputedStyle(h);
     return { parent: h.parentElement?.tagName, open: h.shadowRoot !== null, pe: cs.pointerEvents, hidden: h.getAttribute('aria-hidden'), z: cs.zIndex };
@@ -149,7 +149,7 @@ test('cursor: drawn, ripple on click, invisible to observe and to the app, survi
   assert.ok(await hostInfo(), 'still mounted after re-render');
   // the app nukes <html> children entirely
   await page.evaluate(() => { document.documentElement.replaceChildren(document.createElement('head'), document.createElement('body')); document.body.textContent = 'fresh'; });
-  await page.waitForFunction(() => !!document.querySelector('[data-deadtest-cursor]'), null, { timeout: 2000 });
+  await page.waitForFunction(() => !!document.querySelector('[data-deadfresh-cursor]'), null, { timeout: 2000 });
   const after = await observePage(page, { gapMs: 10 });
   assert.equal(after.text, 'fresh');
   assert.equal(after.controls, 0);

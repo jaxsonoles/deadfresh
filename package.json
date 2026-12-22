@@ -1,13 +1,13 @@
 {
-  "name": "deadtest",
+  "name": "deadfresh",
   "version": "0.1.0",
   "description": "Rehearse the day one of your providers goes dark. Replays your app's real user journeys with each outside service cut, and films what your users would see.",
   "type": "module",
   "license": "MIT",
-  "repository": "github:jaxsonoles/deadtest",
+  "repository": "github:jaxsonoles/deadfresh",
   "private": true,
   "bin": {
-    "deadtest": "bin/deadtest.mjs"
+    "deadfresh": "bin/deadfresh.mjs"
   },
   "exports": {
     ".": "./src/index.mjs"
@@ -17,8 +17,8 @@
   },
   "scripts": {
     "test": "node --test --test-concurrency=2 \"test/**/*.test.mjs\"",
-    "demo": "node bin/deadtest.mjs run --config demo/deadtest.config.mjs",
-    "demo:hardened": "node bin/deadtest.mjs run --config demo/deadtest.hardened.config.mjs"
+    "demo": "node bin/deadfresh.mjs run --config demo/deadfresh.config.mjs",
+    "demo:hardened": "node bin/deadfresh.mjs run --config demo/deadfresh.hardened.config.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

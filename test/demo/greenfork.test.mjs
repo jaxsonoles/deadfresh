@@ -14,8 +14,8 @@ import {
   visibleSpinners,
 } from './helpers/harness.mjs';
 
-const FRAGILE_CONFIG = path.join(ROOT, 'demo/deadtest.config.mjs');
-const HARDENED_CONFIG = path.join(ROOT, 'demo/deadtest.hardened.config.mjs');
+const FRAGILE_CONFIG = path.join(ROOT, 'demo/deadfresh.config.mjs');
+const HARDENED_CONFIG = path.join(ROOT, 'demo/deadfresh.hardened.config.mjs');
 
 const fragile = await loadConfig(FRAGILE_CONFIG);
 const hardened = await loadConfig(HARDENED_CONFIG);
@@ -140,7 +140,7 @@ test('hardened: the map draws asynchronously and the address is plain text', { t
   }
 });
 
-// Every host, every fault DeadTest throws by default. Hardened must never hurt the customer.
+// Every host, every fault DeadFresh throws by default. Hardened must never hurt the customer.
 const HARDENED_CASES = [];
 for (const host of [...SERVER_HOSTS, ...BROWSER_HOSTS]) {
   for (const fault of ['down', 'hang', 'error', 'garbage', 'ghost']) HARDENED_CASES.push({ host, fault });

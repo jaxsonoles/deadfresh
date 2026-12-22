@@ -1,10 +1,10 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# DeadTest
+# DeadFresh
 
 See your app the day someone else gets hacked.
 
-DeadTest starts your web app behind a proxy, walks a real user journey, then repeats it with one outside
+DeadFresh starts your web app behind a proxy, walks a real user journey, then repeats it with one outside
 service broken at a time: down, hanging, erroring, sending nonsense, or doing the work and losing the reply.
 It films each one, and code checks look for what hurts users: double charges, charges without an order,
 endless spinners, lost carts, blank pages, false confirmations.
@@ -17,26 +17,26 @@ and CI gets a command that fails only on new problems.
 Needs Node 22.21+, ffmpeg and Chromium.
 
 ```sh
-git clone https://github.com/jaxsonoles/deadtest && cd deadtest
+git clone https://github.com/jaxsonoles/deadfresh && cd deadfresh
 npm install && npx playwright install chromium
-claude mcp add --scope user deadtest -- node /absolute/path/to/deadtest/bin/deadtest.mjs mcp
+claude mcp add --scope user deadfresh -- node /absolute/path/to/deadfresh/bin/deadfresh.mjs mcp
 ```
 
 For Codex, Cursor, Antigravity and others use `templates/mcp.json`. Then, in any project, ask your agent:
 
-> Use deadtest to set up this project, then show me what users see when each provider goes down.
+> Use deadfresh to set up this project, then show me what users see when each provider goes down.
 
 ## By hand
 
 ```sh
-alias deadtest="node /absolute/path/to/deadtest/bin/deadtest.mjs"
-deadtest init       # drafts deadtest.config.mjs
-deadtest discover   # one normal run: which outside hosts does this journey touch?
-deadtest run        # break each one, film it
-deadtest panel      # http://127.0.0.1:4747
-deadtest show <caseId>    # findings, timeline, fix prompt
-deadtest accept <caseId>  # a failure you choose to live with
-deadtest ci         # exit 1 on failures not yet accepted
+alias deadfresh="node /absolute/path/to/deadfresh/bin/deadfresh.mjs"
+deadfresh init       # drafts deadfresh.config.mjs
+deadfresh discover   # one normal run: which outside hosts does this journey touch?
+deadfresh run        # break each one, film it
+deadfresh panel      # http://127.0.0.1:4747
+deadfresh show <caseId>    # findings, timeline, fix prompt
+deadfresh accept <caseId>  # a failure you choose to live with
+deadfresh ci         # exit 1 on failures not yet accepted
 ```
 
 Try it on the demo shop: `npm run demo` (careless version), `npm run demo:hardened` (same shop, done right).

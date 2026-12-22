@@ -8,7 +8,7 @@ import { withClipMaps } from '../report/index.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(__dirname, 'ui');
-const DEFAULT_CLI_PATH = path.resolve(__dirname, '../../bin/deadtest.mjs');
+const DEFAULT_CLI_PATH = path.resolve(__dirname, '../../bin/deadfresh.mjs');
 
 const KNOWN_FAULTS = new Set([
   'down',
@@ -481,7 +481,7 @@ function validateFilterIds(raw, fieldName, allowed) {
 }
 
 /**
- * Start the DeadTest local panel HTTP + SSE server.
+ * Start the DeadFresh local panel HTTP + SSE server.
  * @param {{ outDir: string, configPath?: string, port?: number, host?: string, cliPath?: string, pollMs?: number, cleanupGraceMs?: number }} options
  * @returns {Promise<{ url: string, close: () => Promise<void> }>}
  */
@@ -983,7 +983,7 @@ export async function startPanel({
             const lines = stderrTail.trim().split('\n').filter(Boolean).slice(-6);
             onEnd(code, code === 0 || code === 1 ? '' : lines.join('\n'));
           });
-          child.on('error', (err) => onEnd(null, `Could not start the deadtest command: ${err.message}`));
+          child.on('error', (err) => onEnd(null, `Could not start the deadfresh command: ${err.message}`));
 
           sendJson(res, 202, { ok: true, runId, pid: child.pid ?? null });
           return;

@@ -1,5 +1,5 @@
 // Greenfork Co-op, as first shipped (MODE=fragile). Run from the repo root:
-//   node bin/deadtest.mjs run --config demo/deadtest.config.mjs
+//   node bin/deadfresh.mjs run --config demo/deadfresh.config.mjs
 // Paths are relative to this folder.
 
 const PROVIDERS_PORT = 4010;

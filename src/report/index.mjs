@@ -87,7 +87,7 @@ export async function buildReportHtml(run) {
   let output = htmlTemplate.replace(styleLinkRe, () => `<style>\n${safeCss}\n  </style>`);
   output = output.replace(
     scriptTagRe,
-    () => `<script id="deadtest-report" type="application/json">${safeJson}</script>\n  <script>\n${safeJs}\n  </script>`,
+    () => `<script id="deadfresh-report" type="application/json">${safeJson}</script>\n  <script>\n${safeJs}\n  </script>`,
   );
 
   return output;

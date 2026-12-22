@@ -1,4 +1,4 @@
-// deadtest CLI. Also exports the run-reading and formatting helpers the MCP server uses.
+// deadfresh CLI. Also exports the run-reading and formatting helpers the MCP server uses.
 import { existsSync, readFileSync, readdirSync, writeFileSync, renameSync, mkdirSync, appendFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -16,22 +16,22 @@ export const FALLBACK_LABELS = { down: 'Down', hang: 'Hangs', error: 'Errors', g
 
 export class UsageError extends Error { constructor(m) { super(m); this.name = 'UsageError'; } }
 
-export const HELP = `deadtest: rehearse the day one of your providers goes dark.
+export const HELP = `deadfresh: rehearse the day one of your providers goes dark.
 
-Usage: deadtest <command> [flags]
+Usage: deadfresh <command> [flags]
 
 Commands
-  init              inspect this project, write a draft deadtest.config.mjs, print MCP install lines
+  init              inspect this project, write a draft deadfresh.config.mjs, print MCP install lines
   discover          walk the journeys once and list the outside hosts they touch
   run               break each host in turn and film what the customer sees
-  ci                like run, exits 1 only for failures not in deadtest.known.json, writes .deadtest/junit.xml
+  ci                like run, exits 1 only for failures not in deadfresh.known.json, writes .deadfresh/junit.xml
   show <caseId>     findings, timeline, fix prompt and clip of one case
-  accept <caseId>   record a case's current failures in deadtest.known.json
+  accept <caseId>   record a case's current failures in deadfresh.known.json
   panel             open the local panel (http://127.0.0.1:4747)
   mcp               run the MCP server on stdio (for coding agents)
 
 Flags
-  --config <path>   config file (default: deadtest.config.mjs found upward)
+  --config <path>   config file (default: deadfresh.config.mjs found upward)
   --host <h,...>    only these hosts        --fault <f,...>    only these faults
   --journey <name>  only these journeys     --case <id>        only this case
   --cut-at <step>   break the host when this step starts (default: start)
@@ -58,7 +58,7 @@ export function parseFlags(argv) {
       const type = FLAGS[name];
       if (!type) {
         const near = closest(name, Object.keys(FLAGS));
-        throw new UsageError(`Unknown flag --${name}.${near ? ` Did you mean --${near}?` : ''} Run deadtest --help for the list.`);
+        throw new UsageError(`Unknown flag --${name}.${near ? ` Did you mean --${near}?` : ''} Run deadfresh --help for the list.`);
       }
       if (type === 'bool') {
         if (value !== undefined && !['true', 'false', '1', '0'].includes(value)) throw new UsageError(`--${name} takes no value.`);
@@ -90,12 +90,12 @@ export function parseFlags(argv) {
     } else args.push(a);
   }
   if (command === null) command = flags.version ? 'version' : 'help';
-  if ((command === 'show' || command === 'accept') && !args[0]) throw new UsageError(`deadtest ${command} needs a case id. Example: deadtest ${command} checkout--api.stripe.com--ghost`);
+  if ((command === 'show' || command === 'accept') && !args[0]) throw new UsageError(`deadfresh ${command} needs a case id. Example: deadfresh ${command} checkout--api.stripe.com--ghost`);
   return { command, args, flags };
 }
 
 function exampleValue(name) {
-  return { config: 'deadtest.config.mjs', host: 'api.stripe.com', fault: 'ghost', case: 'checkout--api.stripe.com--ghost', journey: 'Checkout', 'cut-at': "'Pay'", workers: '2', 'run-id': '20260101-120000', run: '20260101-120000', port: '4747' }[name] || 'value';
+  return { config: 'deadfresh.config.mjs', host: 'api.stripe.com', fault: 'ghost', case: 'checkout--api.stripe.com--ghost', journey: 'Checkout', 'cut-at': "'Pay'", workers: '2', 'run-id': '20260101-120000', run: '20260101-120000', port: '4747' }[name] || 'value';
 }
 
 export function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, ''); }
@@ -226,7 +226,7 @@ export function summaryText(run, labels, { color = false, reportPath } = {}) {
   const byHost = new Map();
   for (const k of run.cases || []) { if (!byHost.has(k.host)) byHost.set(k.host, []); byHost.get(k.host).push(k); }
   out.push('');
-  out.push(c.bold(`${run.name || 'DeadTest'}: ${(run.cases || []).length} cases`));
+  out.push(c.bold(`${run.name || 'DeadFresh'}: ${(run.cases || []).length} cases`));
   for (const [host, cases] of byHost) {
     const n = (v) => cases.filter((k) => k.verdict === v).length;
     const role = cases[0].role || (run.hosts || []).find((h) => h.host === host)?.role;
@@ -239,10 +239,10 @@ export function summaryText(run, labels, { color = false, reportPath } = {}) {
   const t = totalsOf(run);
   out.push('');
   out.push(`Total: ${c.red(`${t.fail ?? 0} fail`)}, ${c.yellow(`${t.warn ?? 0} warn`)}, ${c.green(`${t.pass ?? 0} pass`)}${t.crashed ? `, ${c.red(`${t.crashed} could not be tested`)}` : ''}${t.pending ? `, ${t.pending} not run` : ''}${run.status === 'cancelled' ? ' (cancelled)' : ''}`);
-  if (t.crashed) out.push(c.red(`DeadTest could not test ${t.crashed === 1 ? 'one case' : `${t.crashed} cases`}, so this is not a clean result.`));
+  if (t.crashed) out.push(c.red(`DeadFresh could not test ${t.crashed === 1 ? 'one case' : `${t.crashed} cases`}, so this is not a clean result.`));
   if ((run.leaks || []).length) out.push(c.yellow(`${run.leaks.length} connection(s) bypassed the proxy, so those hosts were not tested: ${run.leaks.map((l) => l.remote).slice(0, 5).join(', ')}`));
   const firstFail = (run.cases || []).find((k) => k.verdict === 'fail') || (run.cases || []).find((k) => k.status === 'crashed');
-  if (firstFail) out.push(`Details and fix prompt: deadtest show ${firstFail.id}`);
+  if (firstFail) out.push(`Details and fix prompt: deadfresh show ${firstFail.id}`);
   if (reportPath) out.push(`Report: ${reportPath}`);
   return out.join('\n');
 }
@@ -257,7 +257,7 @@ export function eventsText(k, max = 40) {
   return ev.join('\n');
 }
 
-/** `deadtest show` text. */
+/** `deadfresh show` text. */
 export function showText(found, labels) {
   const { run, case: k, runDir } = found;
   const out = [];
@@ -288,10 +288,10 @@ export function githubSummary(run, diff, labels) {
     rows.push(`| ${bad ? 'FAIL' : 'WARN'} | ${k.host} | ${labels[k.fault] || k.fault} | ${k.journey} | ${caseHeadline(k).replace(/\|/g, '\\|')} | ${status.get(k.id) || k.verdict} |`);
   }
   const t = totalsOf(run);
-  const lines = [`### DeadTest: ${run.name || ''}`, '', `${t.fail ?? 0} fail, ${t.warn ?? 0} warn, ${t.pass ?? 0} pass${t.crashed ? `, ${t.crashed} could not be tested` : ''}. ${diff.newFailures.length} new failure(s).`, ''];
+  const lines = [`### DeadFresh: ${run.name || ''}`, '', `${t.fail ?? 0} fail, ${t.warn ?? 0} warn, ${t.pass ?? 0} pass${t.crashed ? `, ${t.crashed} could not be tested` : ''}. ${diff.newFailures.length} new failure(s).`, ''];
   if (run.status === 'baseline-failed') lines.push(`Could not rehearse: ${run.problem || 'the normal journey failed.'}`, '');
   if (rows.length) lines.push('| Verdict | Host | Fault | Journey | What the customer sees | Status |', '|---|---|---|---|---|---|', ...rows, '');
-  if (diff.fixed.length) lines.push(`Now fixed (remove from deadtest.known.json): ${diff.fixed.map((f) => `\`${f.caseId}\``).join(', ')}`, '');
+  if (diff.fixed.length) lines.push(`Now fixed (remove from deadfresh.known.json): ${diff.fixed.map((f) => `\`${f.caseId}\``).join(', ')}`, '');
   return lines.join('\n') + '\n';
 }
 
@@ -339,7 +339,7 @@ export function validateSelection(flags, config) {
   const notes = [];
   checkValues('fault', flags.fault, kv.faults, 'fault');
   checkValues('journey', flags.journey, kv.journeys, 'journey');
-  if (flags.host?.length && !kv.sawRun) notes.push('No discovery yet, so --host is not checked. Run deadtest discover to list hosts.');
+  if (flags.host?.length && !kv.sawRun) notes.push('No discovery yet, so --host is not checked. Run deadfresh discover to list hosts.');
   else checkValues('host', flags.host, kv.hosts, 'host');
   if (flags['cut-at'] && flags['cut-at'] !== 'start') {
     if (kv.steps.length) checkValues('cut-at', [flags['cut-at']], ['start', ...kv.steps], 'step');
@@ -371,7 +371,7 @@ export function validateSelection(flags, config) {
 /** Missing tools with exact install instructions. [] when all good. */
 export async function preflight({ ffmpeg = true, browser = true, env = process.env } = {}) {
   const problems = [];
-  if (env.DEADTEST_SKIP_PREFLIGHT === '1') return problems;
+  if (env.DEADFRESH_SKIP_PREFLIGHT === '1') return problems;
   if (ffmpeg) {
     const { ffmpegPath, ffprobePath } = ffmpegPaths(env);
     const works = (bin) => { const r = spawnSync(bin, ['-version'], { stdio: 'ignore' }); return !r.error && r.status === 0; };
@@ -389,7 +389,7 @@ export async function preflight({ ffmpeg = true, browser = true, env = process.e
       const missing = await chromium.launch({ headless: true }).then((b) => b.close().then(() => false), (e) => /Executable doesn't exist/i.test(String(e?.message)));
       if (missing) problems.push(`The Playwright Chromium browser is missing. Install it: npx playwright install chromium${process.platform === 'linux' ? '   (on a fresh Linux box: npx playwright install --with-deps chromium)' : ''}`);
     } catch {
-      problems.push('The playwright package is missing. Install it in the deadtest folder: npm install');
+      problems.push('The playwright package is missing. Install it in the deadfresh folder: npm install');
     }
   }
   return problems;
@@ -403,9 +403,9 @@ async function lazy(spec, what) {
     throw err;
   }
 }
-/** The runner module. DEADTEST_RUNNER (absolute path) swaps in another one, used by tests. */
+/** The runner module. DEADFRESH_RUNNER (absolute path) swaps in another one, used by tests. */
 export function loadRunner(env = process.env) {
-  const alt = env.DEADTEST_RUNNER;
+  const alt = env.DEADFRESH_RUNNER;
   return lazy(alt ? (path.isAbsolute(alt) ? pathToFileURL(alt).href : alt) : './runner/index.mjs', 'The runner');
 }
 export function loadPanel() { return lazy('./panel/server.mjs', 'The panel'); }
@@ -454,7 +454,7 @@ export async function main(argv, io = defaultIo()) {
     }
   } catch (err) {
     if (err instanceof ConfigError || err instanceof UsageError) io.err(err.message);
-    else io.err(`deadtest could not run: ${err?.stack && io.env.DEADTEST_DEBUG ? err.stack : err?.message || err}`);
+    else io.err(`deadfresh could not run: ${err?.stack && io.env.DEADFRESH_DEBUG ? err.stack : err?.message || err}`);
     return 2;
   }
 }
@@ -468,9 +468,9 @@ async function cmdInit(io) {
   if (i.hosts.length) io.out(`Outside hosts spotted: ${i.hosts.map((h) => `${h.host} (${h.role})`).join(', ')}`);
   if (i.envKeys.length) io.out(`Env keys (names only): ${i.envKeys.join(', ')}`);
   for (const n of i.notes) io.out(`Note: ${n}`);
-  io.out(res.written ? `Wrote ${res.written}. Edit the journey, then run: deadtest discover` : `${res.configPath} already exists, left as is.`);
-  if (res.gitignore) io.out('Added .deadtest/ to .gitignore');
-  if (res.written) { io.out(''); io.out(res.guide.replace(/deadtest_discover/g, 'deadtest discover').replace(/deadtest_rehearse/g, 'deadtest run')); }
+  io.out(res.written ? `Wrote ${res.written}. Edit the journey, then run: deadfresh discover` : `${res.configPath} already exists, left as is.`);
+  if (res.gitignore) io.out('Added .deadfresh/ to .gitignore');
+  if (res.written) { io.out(''); io.out(res.guide.replace(/deadfresh_discover/g, 'deadfresh discover').replace(/deadfresh_rehearse/g, 'deadfresh run')); }
   io.out('');
   io.out('Use it from your coding agent:');
   io.out(res.mcp);
@@ -493,7 +493,7 @@ async function configOrNull(flags, io) {
 
 async function cmdShow(caseId, flags, io) {
   const config = await configOrNull(flags, io);
-  const outDir = config?.outDir || path.join(io.cwd, '.deadtest');
+  const outDir = config?.outDir || path.join(io.cwd, '.deadfresh');
   const found = findCase(outDir, caseId, flags.run);
   if (!found) { io.err(notFoundCase(outDir, caseId, flags.run)); return 2; }
   if (flags.json) { io.out(JSON.stringify(found.case, null, 2)); return 0; }
@@ -503,7 +503,7 @@ async function cmdShow(caseId, flags, io) {
 
 export function notFoundCase(outDir, caseId, runId) {
   const run = readRun(outDir, runId);
-  if (!run) return runId ? `Run ${runId} not found in ${runsDir(outDir)}.` : `No runs yet in ${runsDir(outDir)}. Run deadtest run first.`;
+  if (!run) return runId ? `Run ${runId} not found in ${runsDir(outDir)}.` : `No runs yet in ${runsDir(outDir)}. Run deadfresh run first.`;
   const ids = (run.cases || []).map((k) => k.id);
   const near = closest(caseId, ids);
   return `Case "${caseId}" is not in run ${run.id}.${near ? ` Did you mean "${near}"?` : ''}${ids.length ? `\n  Cases: ${ids.slice(0, 20).join(', ')}${ids.length > 20 ? ', ...' : ''}` : ''}`;
@@ -512,7 +512,7 @@ export function notFoundCase(outDir, caseId, runId) {
 async function cmdAccept(caseId, flags, io) {
   const { loadKnown, saveKnown, acceptCase } = await import('./known.mjs');
   const config = await configOrNull(flags, io);
-  const outDir = config?.outDir || path.join(io.cwd, '.deadtest');
+  const outDir = config?.outDir || path.join(io.cwd, '.deadfresh');
   const rootDir = config?.rootDir || io.cwd;
   const found = findCase(outDir, caseId, flags.run);
   if (!found) { io.err(notFoundCase(outDir, caseId, flags.run)); return 2; }
@@ -520,7 +520,7 @@ async function cmdAccept(caseId, flags, io) {
   const checks = acceptCase(known, found.case);
   if (!checks.length) { io.out(`${caseId} is not failing in run ${found.run.id}. Nothing to accept.`); return 0; }
   const p = saveKnown(rootDir, known);
-  io.out(`Accepted ${checks.join(', ')} for ${caseId} in ${p}. Commit this file. deadtest ci will not fail on it, and will tell you once it is fixed.`);
+  io.out(`Accepted ${checks.join(', ')} for ${caseId} in ${p}. Commit this file. deadfresh ci will not fail on it, and will tell you once it is fixed.`);
   return 0;
 }
 
@@ -551,7 +551,7 @@ async function cmdRun(command, flags, io) {
   } catch (err) {
     if (runId && err instanceof ConfigError) {
       const dir = flags.config ? path.dirname(path.resolve(io.cwd, flags.config)) : io.cwd;
-      writeFailureReport(path.join(dir, '.deadtest'), runId, null, err.message);
+      writeFailureReport(path.join(dir, '.deadfresh'), runId, null, err.message);
     }
     throw err;
   }
@@ -680,7 +680,7 @@ export function discoverText(run) {
   const lines = [`${hosts.length} outside host${hosts.length > 1 ? 's' : ''} touched:`];
   for (const h of hosts) lines.push(`  ${h.host.padEnd(w)}  ${(h.role || 'other').padEnd(9)} ${(h.sources || []).join('+').padEnd(14)} ${h.requests ?? 0} req, ${h.writes ?? 0} writes${h.firstStep ? `, first in "${h.firstStep}"` : ''}`);
   if ((run.leaks || []).length) lines.push(`Warning: ${run.leaks.length} connection(s) bypassed the proxy: ${run.leaks.map((l) => l.remote).slice(0, 5).join(', ')}`);
-  lines.push('Next: deadtest run');
+  lines.push('Next: deadfresh run');
   return lines.join('\n');
 }
 
@@ -701,11 +701,11 @@ async function finishCi(run, config, labels, { flags, io, color, reportPath }) {
     if (diff.newFailures.length) {
       io.out(c.red(`${diff.newFailures.length} new failure${diff.newFailures.length > 1 ? 's' : ''}:`));
       for (const f of diff.newFailures) io.out(`  ${f.caseId}: ${caseHeadline(f.case)} [${f.checks.join(', ')}]`);
-      io.out('  Fix them, or accept one on purpose with: deadtest accept <caseId>');
+      io.out('  Fix them, or accept one on purpose with: deadfresh accept <caseId>');
     } else io.out(c.green('No new failures.'));
-    if (diff.accepted.length) io.out(`${diff.accepted.length} accepted failure${diff.accepted.length > 1 ? 's' : ''} still failing (deadtest.known.json).`);
+    if (diff.accepted.length) io.out(`${diff.accepted.length} accepted failure${diff.accepted.length > 1 ? 's' : ''} still failing (deadfresh.known.json).`);
     if (diff.fixed.length) {
-      io.out(c.green(`Now fixed, remove from deadtest.known.json:`));
+      io.out(c.green(`Now fixed, remove from deadfresh.known.json:`));
       for (const f of diff.fixed) io.out(`  ${f.caseId}: ${f.checks.join(', ')}`);
     }
     io.out(`JUnit: ${junitPath}`);

@@ -20,7 +20,7 @@ async function waitFor(cond, ms = 5000) {
 
 /** A tiny app: serves 200 on PORT, spawns a grandchild that ignores SIGTERM, writes both pids to a file. */
 async function fixture() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'deadtest-runner-app-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'deadfresh-runner-app-'));
   tmpDirs.push(dir);
   await fs.writeFile(path.join(dir, 'grandchild.mjs'), `process.on('SIGTERM', () => {}); process.stdout.write('armed'); setInterval(() => {}, 1000);`);
   await fs.writeFile(path.join(dir, 'server.mjs'), `

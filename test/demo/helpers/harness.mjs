@@ -1,6 +1,6 @@
 // Offline test bench for the Greenfork demo: the stand-in providers behind a small
 // fault gateway, the app in its own process with fetch rerouted to that gateway,
-// and browser requests to *.test routed the same way. Faults mirror DeadTest's.
+// and browser requests to *.test routed the same way. Faults mirror DeadFresh's.
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -96,7 +96,7 @@ export async function startFaultableProviders(options = {}) {
     setFault(host, fault) {
       if (!fault) faults.delete(host);
       else faults.set(host, fault);
-      // Like DeadTest: a new fault also drops kept-alive connections to the gateway.
+      // Like DeadFresh: a new fault also drops kept-alive connections to the gateway.
       for (const s of sockets) s.destroy();
     },
     clearFaults() {
@@ -235,7 +235,7 @@ export async function startCase(browser, { mode, host = null, fault = null }) {
 }
 
 /**
- * Minimal stand-in for DeadTest's runner: steps get `patience` ms, a step with
+ * Minimal stand-in for DeadFresh's runner: steps get `patience` ms, a step with
  * `retry: true` is tried once more, the journey stops at the first failed step.
  */
 export async function runJourney(page, journey, { patience = 6000 } = {}) {

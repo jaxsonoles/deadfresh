@@ -514,7 +514,7 @@ export async function createProxy(opts = {}) {
       try { url = new URL(req.url || ''); } catch { url = null; }
       if (!url || (url.protocol !== 'http:' && url.protocol !== 'https:')) {
         res.writeHead(400, { 'content-type': 'text/plain' });
-        res.end('deadtest proxy: use me as an HTTP proxy\n');
+        res.end('deadfresh proxy: use me as an HTTP proxy\n');
         return;
       }
       const host = normalizeHost(url.hostname);

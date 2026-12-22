@@ -70,7 +70,7 @@ test('.env values never leak, from inspect, setup or init', async () => {
     const res = await setupProject(dir, { write: true });
     const lines = [];
     await main(['init'], { out: (s) => lines.push(s), err: (s) => lines.push(s), env: {}, isTTY: false, cwd: dir });
-    const everything = JSON.stringify(res) + lines.join('\n') + readFileSync(path.join(dir, 'deadtest.config.mjs'), 'utf8');
+    const everything = JSON.stringify(res) + lines.join('\n') + readFileSync(path.join(dir, 'deadfresh.config.mjs'), 'utf8');
     for (const s of SECRETS) assert.ok(!everything.includes(s), `leaked ${s}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -141,7 +141,7 @@ test('the drafted config loads cleanly, and write never overwrites', async () =>
     assert.equal(first.written, null);
     assert.equal(existsSync(first.configPath), false, 'no write without write: true');
     const res = await setupProject(dir, { write: true });
-    assert.equal(res.written, path.join(dir, 'deadtest.config.mjs'));
+    assert.equal(res.written, path.join(dir, 'deadfresh.config.mjs'));
     const config = await loadConfig(undefined, { cwd: dir });
     assert.equal(config.start, 'npm start');
     assert.equal(config.ready, '/healthz');
@@ -156,29 +156,29 @@ test('the drafted config loads cleanly, and write never overwrites', async () =>
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('gitignore gets .deadtest/ once', () => {
+test('gitignore gets .deadfresh/ once', () => {
   const dir = fixture({ '.gitignore': 'node_modules' });
   try {
     assert.equal(ensureGitignore(dir), true);
     assert.equal(ensureGitignore(dir), false);
-    assert.equal(readFileSync(path.join(dir, '.gitignore'), 'utf8'), 'node_modules\n.deadtest/\n');
+    assert.equal(readFileSync(path.join(dir, '.gitignore'), 'utf8'), 'node_modules\n.deadfresh/\n');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('deadtest init prints the MCP install lines', async () => {
+test('deadfresh init prints the MCP install lines', async () => {
   const dir = nodeShop();
   try {
     const out = [];
     const code = await main(['init'], { out: (s) => out.push(s), err: (s) => out.push(s), env: {}, isTTY: false, cwd: dir });
     assert.equal(code, 0);
     const text = out.join('\n');
-    assert.ok(text.includes(`claude mcp add deadtest -- node ${BIN_PATH} mcp`));
-    assert.ok(path.isAbsolute(BIN_PATH) && BIN_PATH.endsWith(path.join('bin', 'deadtest.mjs')));
+    assert.ok(text.includes(`claude mcp add deadfresh -- node ${BIN_PATH} mcp`));
+    assert.ok(path.isAbsolute(BIN_PATH) && BIN_PATH.endsWith(path.join('bin', 'deadfresh.mjs')));
     assert.match(text, /"mcpServers"/);
-    assert.match(text, /Wrote .*deadtest.config.mjs/);
-    assert.match(text, /Added .deadtest\/ to .gitignore/);
-    assert.match(readFileSync(path.join(dir, '.gitignore'), 'utf8'), /\.deadtest\//);
-    const json = JSON.parse(mcpInstallText('/abs/bin/deadtest.mjs').split('mcp.json:\n')[1]);
-    assert.deepEqual(json, { mcpServers: { deadtest: { command: 'node', args: ['/abs/bin/deadtest.mjs', 'mcp'] } } });
+    assert.match(text, /Wrote .*deadfresh.config.mjs/);
+    assert.match(text, /Added .deadfresh\/ to .gitignore/);
+    assert.match(readFileSync(path.join(dir, '.gitignore'), 'utf8'), /\.deadfresh\//);
+    const json = JSON.parse(mcpInstallText('/abs/bin/deadfresh.mjs').split('mcp.json:\n')[1]);
+    assert.deepEqual(json, { mcpServers: { deadfresh: { command: 'node', args: ['/abs/bin/deadfresh.mjs', 'mcp'] } } });
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

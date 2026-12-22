@@ -99,7 +99,7 @@ async function moveFile(srcPath, destPath) {
 }
 
 /**
- * Turn a raw Playwright WebM recording and a DeadTest Case into:
+ * Turn a raw Playwright WebM recording and a DeadFresh Case into:
  * - an H.264 MP4 (`clips/<id>.mp4`) with caption bar above the page, speed-ups on >2s idle waits, and ~1.8s verdict hold
  * - a poster PNG (`posters/<id>.png`) of the final verdict frame
  * - a contact strip PNG (`strips/<id>.png`) of 4-6 key moments (<= 1600px wide)
@@ -108,7 +108,7 @@ async function moveFile(srcPath, destPath) {
  *
  * @param {object} params
  * @param {string} params.video - Path to the raw Playwright WebM file
- * @param {object} params.case - DeadTest Case object
+ * @param {object} params.case - DeadFresh Case object
  * @param {string} params.outDir - Run output directory
  * @param {import('playwright').Browser} [params.browser] - Playwright browser instance used to render caption bars and strip
  * @param {string} [params.ffmpegPath] - Optional override for ffmpeg executable path
@@ -143,7 +143,7 @@ export async function makeClip({
   const absPoster = path.join(outDir, relPoster);
   const absStrip = path.join(outDir, relStrip);
 
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'deadtest-clip-'));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'deadfresh-clip-'));
   let ownedBrowser = null;
   let context = null;
 
