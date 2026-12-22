@@ -1,0 +1,29 @@
+{
+  "name": "deadtest",
+  "version": "0.1.0",
+  "description": "Rehearse the day one of your providers goes dark. Replays your app's real user journeys with each outside service cut, and films what your users would see.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:jaxsonoles/deadtest",
+  "private": true,
+  "bin": {
+    "deadtest": "bin/deadtest.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "engines": {
+    "node": ">=22.21"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=2 \"test/**/*.test.mjs\"",
+    "demo": "node bin/deadtest.mjs run --config demo/deadtest.config.mjs",
+    "demo:hardened": "node bin/deadtest.mjs run --config demo/deadtest.hardened.config.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "node-forge": "^1.4.5",
+    "playwright": "^1.66.0",
+    "zod": "^4.6.7"
+  }
+}

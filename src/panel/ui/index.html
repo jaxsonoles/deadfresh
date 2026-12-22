@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeadTest rehearsal sheet</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar" role="banner">
+      <div class="topbar-identity">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1.5" y="1.5" width="13" height="13" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="1.5" y1="6" x2="14.5" y2="6" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="6.5" y1="6" x2="6.5" y2="14.5" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="8.5" y="8" width="4" height="4.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <h1 id="app-title" class="app-title">DeadTest</h1>
+        <span id="run-status-pill" class="run-status" aria-live="polite"></span>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="run-tally" class="run-tally"></span>
+        <div id="run-picker-wrap" class="run-picker-wrap" hidden>
+          <label for="run-select" class="sr-only">Select rehearsal run</label>
+          <select id="run-select" class="run-select"></select>
+        </div>
+        <div id="run-controls" class="run-controls" hidden>
+          <button id="btn-rehearse-all" type="button" class="btn btn-primary">Rehearse all</button>
+          <button id="btn-stop" type="button" class="btn btn-stop" hidden>Stop</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="connection-banner" class="banner banner-warn" role="alert" hidden>
+      <div class="banner-body">
+        <span id="connection-banner-icon" class="banner-icon" aria-hidden="true"></span>
+        <span id="connection-banner-text">Connection to panel server lost. Reconnecting.</span>
+      </div>
+      <button id="btn-reconnect" type="button" class="btn btn-quiet">Retry now</button>
+    </div>
+
+    <div id="state-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <nav id="journey-bar" class="journey-bar" aria-label="Journeys" hidden></nav>
+
+    <main id="workspace" class="workspace" data-view="grid">
+      <section id="empty-state" class="state-screen" aria-label="No runs yet" hidden></section>
+      <section id="discovering-state" class="state-screen" aria-label="Learning hosts" hidden></section>
+      <section id="baseline-failed-state" class="state-screen" aria-label="Baseline failed" hidden></section>
+
+      <div id="split-shell" class="split-shell" hidden>
+        <section id="grid-pane" class="grid-pane" aria-label="Rehearsal cue sheet"></section>
+        <section id="detail-pane" class="detail-pane" aria-label="Case inspector"></section>
+      </div>
+    </main>
+
+    <div id="sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

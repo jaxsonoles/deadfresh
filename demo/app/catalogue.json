@@ -1,0 +1,86 @@
+{
+  "savedAt": "10:42",
+  "note": "Nightly HarvestLink export. The shop falls back to it when the supplier cannot be reached.",
+  "products": [
+    {
+      "id": "carrots",
+      "name": "Heirloom Carrots",
+      "farm": "Meadowbrook Farm",
+      "unit": "1 lb bunch",
+      "priceCents": 380,
+      "stock": 18,
+      "category": "Roots",
+      "tag": "Picked today"
+    },
+    {
+      "id": "sourdough",
+      "name": "Country Sourdough",
+      "farm": "Hearth & Rye Bakery",
+      "unit": "800g loaf",
+      "priceCents": 750,
+      "stock": 9,
+      "category": "Bakery",
+      "tag": "Morning bake"
+    },
+    {
+      "id": "eggs",
+      "name": "Pasture-Raised Eggs",
+      "farm": "Clover Ridge Hens",
+      "unit": "Dozen",
+      "priceCents": 640,
+      "stock": 14,
+      "category": "Dairy & Eggs",
+      "tag": "Local staple"
+    },
+    {
+      "id": "greens",
+      "name": "Spring Salad Mix",
+      "farm": "Riverbend Greens",
+      "unit": "6 oz clamshell",
+      "priceCents": 490,
+      "stock": 12,
+      "category": "Greens",
+      "tag": "Washed"
+    },
+    {
+      "id": "apples",
+      "name": "Honeycrisp Apples",
+      "farm": "Orchard Hill",
+      "unit": "2 lb bag",
+      "priceCents": 560,
+      "stock": 22,
+      "category": "Orchard",
+      "tag": "Crisp"
+    },
+    {
+      "id": "tomatoes",
+      "name": "Sun Gold Tomatoes",
+      "farm": "South Slope Greenhouse",
+      "unit": "1 pint",
+      "priceCents": 520,
+      "stock": 11,
+      "category": "Greenhouse",
+      "tag": "Sweet"
+    },
+    {
+      "id": "cheddar",
+      "name": "Aged Farmstead Cheddar",
+      "farm": "Valley Creamery",
+      "unit": "8 oz block",
+      "priceCents": 840,
+      "stock": 6,
+      "category": "Dairy & Eggs",
+      "tag": "12-month"
+    },
+    {
+      "id": "honey",
+      "name": "Raw Wildflower Honey",
+      "farm": "Cedar Creek Apiary",
+      "unit": "12 oz jar",
+      "priceCents": 1120,
+      "stock": 7,
+      "category": "Pantry",
+      "tag": "Unfiltered"
+    }
+  ]
+}

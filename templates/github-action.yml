@@ -1,0 +1,52 @@
+# DeadTest in CI. Copy to .github/workflows/deadtest.yml in your app's repository.
+#
+# It runs `deadtest ci` inside the DeadTest image (see the Dockerfile in the deadtest package:
+# Playwright browsers and ffmpeg included). Build and push that image once, then set the
+# repository variable DEADTEST_IMAGE to its name, for example ghcr.io/your-org/deadtest:latest.
+#
+# Exit codes: 0 clean, 1 a failure that is not accepted in deadtest.known.json, 2 could not run
+# (for example the normal journey failed). The job fails on 1 and 2.
+# `deadtest ci` writes the job summary table itself (GITHUB_STEP_SUMMARY) and .deadtest/junit.xml.
+
+name: DeadTest
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deadtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ${{ vars.DEADTEST_IMAGE }}
+    env:
+      NO_COLOR: '1'
+      # Test keys only. DeadTest blocks writes to real hosts unless allowWrites lists them.
+      # STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install app dependencies
+        run: npm ci
+
+      - name: Rehearse outages
+        run: deadtest ci
+
+      - name: Upload clips and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deadtest-report
+          path: |
+            .deadtest/runs/
+            .deadtest/junit.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Point to the clips
+        if: always() && hashFiles('.deadtest/junit.xml') != ''
+        run: echo "Clips and report.html are in the deadtest-report artifact of this run." >> "$GITHUB_STEP_SUMMARY"

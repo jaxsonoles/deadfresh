@@ -1,0 +1,11 @@
+node_modules
+.git
+.deadtest
+**/.deadtest
+test
+demo
+docs
+templates
+*.log
+.env
+.env.*
