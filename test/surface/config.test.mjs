@@ -90,12 +90,12 @@ test('loadConfig finds the file upward and fills paths', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'dt-config-'));
   try {
     mkdirSync(path.join(dir, 'app', 'deep'), { recursive: true });
-    writeFileSync(path.join(dir, 'deadtest.config.mjs'), "export default { start: 'node s.mjs', cwd: 'app', journeys: [{ name: 'A', async run() {} }] };\n");
+    writeFileSync(path.join(dir, 'deadfresh.config.mjs'), "export default { start: 'node s.mjs', cwd: 'app', journeys: [{ name: 'A', async run() {} }] };\n");
     const config = await loadConfig(undefined, { cwd: path.join(dir, 'app', 'deep') });
-    assert.equal(config.configPath, path.join(dir, 'deadtest.config.mjs'));
+    assert.equal(config.configPath, path.join(dir, 'deadfresh.config.mjs'));
     assert.equal(config.rootDir, dir);
     assert.equal(config.cwd, path.join(dir, 'app'));
-    assert.equal(config.outDir, path.join(dir, '.deadtest'));
+    assert.equal(config.outDir, path.join(dir, '.deadfresh'));
     assert.equal(config.name, path.basename(dir));
     assert.deepEqual(config.warnings, []);
   } finally { rmSync(dir, { recursive: true, force: true }); }
@@ -104,11 +104,11 @@ test('loadConfig finds the file upward and fills paths', async () => {
 test('loadConfig explains a missing file and a broken file', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'dt-config-'));
   try {
-    await assert.rejects(loadConfig(undefined, { cwd: dir }), /deadtest init/);
+    await assert.rejects(loadConfig(undefined, { cwd: dir }), /deadfresh init/);
     await assert.rejects(loadConfig('nope.mjs', { cwd: dir }), /Config file not found/);
-    writeFileSync(path.join(dir, 'deadtest.config.mjs'), 'export default {;\n');
+    writeFileSync(path.join(dir, 'deadfresh.config.mjs'), 'export default {;\n');
     await assert.rejects(loadConfig(undefined, { cwd: dir }), /Could not load/);
-    writeFileSync(path.join(dir, 'deadtest.config.mjs'), "export default { start: 'x', journeys: [], faults: 'ghost' };\n");
+    writeFileSync(path.join(dir, 'deadfresh.config.mjs'), "export default { start: 'x', journeys: [], faults: 'ghost' };\n");
     await assert.rejects(loadConfig(undefined, { cwd: dir }), (err) => err instanceof ConfigError && /"faults" must be a list/.test(err.message));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

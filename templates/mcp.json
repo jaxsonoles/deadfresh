@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "deadtest": {
+    "deadfresh": {
       "command": "node",
-      "args": ["/absolute/path/to/deadtest/bin/deadtest.mjs", "mcp"]
+      "args": ["/absolute/path/to/deadfresh/bin/deadfresh.mjs", "mcp"]
     }
   }
 }

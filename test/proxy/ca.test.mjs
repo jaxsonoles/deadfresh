@@ -129,7 +129,7 @@ test('proxyEnv routes every common client through the proxy and trusts our CA', 
     assert.ok(!env[k].includes('['), 'no bracketed IPv6: httpx cannot parse it');
   }
   assert.equal(env.NODE_USE_ENV_PROXY, '1');
-  assert.equal(env.DEADTEST, '1');
+  assert.equal(env.DEADFRESH, '1');
   assert.equal(env.NODE_EXTRA_CA_CERTS, '/x/ca.pem');
   for (const k of ['SSL_CERT_FILE', 'REQUESTS_CA_BUNDLE', 'CURL_CA_BUNDLE', 'GIT_SSL_CAINFO']) assert.equal(env[k], '/x/ca-bundle.pem');
   const bare = proxyEnv('http://127.0.0.1:1');

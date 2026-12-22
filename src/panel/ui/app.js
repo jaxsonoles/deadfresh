@@ -16,7 +16,7 @@
   const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
   const WIDE_MQ = window.matchMedia('(min-width: 980px)');
 
-  const embeddedDataEl = document.getElementById('deadtest-report');
+  const embeddedDataEl = document.getElementById('deadfresh-report');
   const IS_STATIC = Boolean(embeddedDataEl);
 
   const state = {
@@ -735,8 +735,8 @@
   // Renderers
   function renderTopbar() {
     const run = state.run;
-    dom.appTitle.textContent = run?.name ? run.name : 'DeadTest';
-    document.title = run?.name ? `${run.name} / DeadTest` : 'DeadTest rehearsal sheet';
+    dom.appTitle.textContent = run?.name ? run.name : 'DeadFresh';
+    document.title = run?.name ? `${run.name} / DeadFresh` : 'DeadFresh rehearsal sheet';
 
     clearNode(dom.runStatusPill);
     delete dom.runStatusPill.dataset.tone;
@@ -942,11 +942,11 @@
     clearNode(dom.emptyState);
     const cmds = [
       {
-        cmd: 'deadtest discover',
+        cmd: 'deadfresh discover',
         desc: 'Walk each journey once to learn which outside hosts the app calls.',
       },
       {
-        cmd: 'deadtest run',
+        cmd: 'deadfresh run',
         desc: 'Rehearse each host failure, check for user harm, and record clips.',
       },
     ];

@@ -9,8 +9,8 @@ import { createProxy } from '../../src/proxy/index.mjs';
 import { proxyEnv } from '../../src/proxy/env.mjs';
 import { testCA, startUpstream, recorder, waitFor } from './helpers.mjs';
 
-// Any Python with httpx installed; set DEADTEST_TEST_PYTHON to point at one in a virtualenv.
-const PYTHON = process.env.DEADTEST_TEST_PYTHON || 'python3';
+// Any Python with httpx installed; set DEADFRESH_TEST_PYTHON to point at one in a virtualenv.
+const PYTHON = process.env.DEADFRESH_TEST_PYTHON || 'python3';
 const hasPython = spawnSync(PYTHON, ['-c', 'import httpx'], { stdio: 'ignore' }).status === 0;
 const hasCurl = spawnSync('curl', ['--version'], { stdio: 'ignore' }).status === 0;
 
@@ -117,7 +117,7 @@ test('curl child: env proxy + CURL_CA_BUNDLE (http, https, guard)', { skip: !has
     assert.equal(b.code, 0, b.err);
     assert.match(b.out, /\n200$/);
     const c = await curl('-X', 'POST', '-d', 'x=1', 'https://pay.unvouched.test/charge');
-    assert.match(c.out, /deadtest_write_blocked[\s\S]*\n403$/);
+    assert.match(c.out, /deadfresh_write_blocked[\s\S]*\n403$/);
     proxy.setFault('api.secure.test', 'garbage');
     const d = await curl('https://api.secure.test/echo');
     assert.match(d.out, /maintenance[\s\S]*\n200$/);
@@ -149,7 +149,7 @@ with urllib.request.urlopen("https://api.secure.test/echo", timeout=10) as r:
 print(json.dumps(out))
 `;
 
-test('Python child: httpx + urllib with strict X.509 verification against bundlePath', { skip: !hasPython && 'no Python with httpx found (set DEADTEST_TEST_PYTHON)' }, async () => {
+test('Python child: httpx + urllib with strict X.509 verification against bundlePath', { skip: !hasPython && 'no Python with httpx found (set DEADFRESH_TEST_PYTHON)' }, async () => {
   const { proxy, rec } = await setup();
   try {
     const r = await run(PYTHON, ['-c', PY_CHILD], childEnv(proxy.serverUrl));
@@ -158,7 +158,7 @@ test('Python child: httpx + urllib with strict X.509 verification against bundle
     assert.equal(out.strict, true, 'this Python verifies strictly by default (3.13+)');
     assert.deepEqual(out.https, [200, '/echo?x=1']);
     assert.deepEqual(out.http, [200, 'api.plain.test']);
-    assert.deepEqual(out.blocked, [403, { error: 'deadtest_write_blocked' }]);
+    assert.deepEqual(out.blocked, [403, { error: 'deadfresh_write_blocked' }]);
     assert.equal(out.explicit_strict, 200);
     assert.equal(out.urllib, 200);
     await waitFor(() => rec.final.length === 5);
@@ -182,7 +182,7 @@ test('headless Chromium via browserUrl: MITM https, plain http, guard, tls-rejec
     const r1 = await page.goto('https://api.secure.test/echo?x=1');
     assert.equal(r1.status(), 200);
     const sec = await r1.securityDetails();
-    assert.equal(sec.issuer, 'DeadTest Local CA', 'Chromium saw our leaf');
+    assert.equal(sec.issuer, 'DeadFresh Local CA', 'Chromium saw our leaf');
     assert.equal(sec.subjectName, 'api.secure.test');
     assert.match(await page.textContent('body'), /"url":"\/echo\?x=1"/);
     const posted = await page.evaluate(async () => {

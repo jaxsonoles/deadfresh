@@ -2,7 +2,7 @@
 
 export const SAMPLE_GAP_MS = 700;
 const EVAL_CAP_MS = 2000;
-export const CURSOR_ATTR = 'data-deadtest-cursor';
+export const CURSOR_ATTR = 'data-deadfresh-cursor';
 
 /**
  * Runs inside the page. Must not throw and must not touch the app's state.
@@ -186,7 +186,7 @@ export async function isPainted(page, capMs = 1000) {
   return !!s?.painted;
 }
 
-const PAINTED_BINDING = '__deadtestPainted';
+const PAINTED_BINDING = '__deadfreshPainted';
 
 /**
  * Remember what the screen showed when the previous document went away, so a navigation that commits but

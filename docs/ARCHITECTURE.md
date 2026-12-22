@@ -1,20 +1,20 @@
-# DeadTest architecture and module contracts
+# DeadFresh architecture and module contracts
 
-DeadTest starts a web app behind an outbound proxy, walks a scripted user journey once
+DeadFresh starts a web app behind an outbound proxy, walks a scripted user journey once
 to learn which outside hosts it touches, then replays the journey with one host broken
 at a time. Code checks look for what hurts users (double writes, stuck spinners, lost
 carts, false confirmations). Every case leaves a short annotated clip.
 
 It is used from a coding session: an MCP server gives the session's agent the tools, a
 local panel shows the human the same runs live, and a CLI runs it in CI. All three
-share state **only through files on disk** under `.deadtest/`.
+share state **only through files on disk** under `.deadfresh/`.
 
 Plain Node >= 22.21 ESM JavaScript (`.mjs`), JSDoc types, no build step. Runtime deps:
 `playwright`, `@modelcontextprotocol/sdk`, `zod`, `node-forge`. Nothing else. ffmpeg is an
 external binary. Tests use `node:test` + `node:assert/strict`.
 
 ```
-bin/deadtest.mjs            thin entry -> src/cli.mjs
+bin/deadfresh.mjs            thin entry -> src/cli.mjs
 src/index.mjs               re-exports: defineConfig, loadConfig, discover, rehearse
 src/cli.mjs  src/mcp.mjs  src/config.mjs  src/known.mjs  src/init.mjs
 src/proxy/{index,ca,faults,env,leaks}.mjs
@@ -26,7 +26,7 @@ demo/                       Greenfork Co-op demo app (fragile + hardened) and fa
 test/<module>/*.test.mjs
 ```
 
-## Config (`deadtest.config.mjs`)
+## Config (`deadfresh.config.mjs`)
 
 ```js
 export default {
@@ -62,9 +62,9 @@ export default {
 }
 ```
 
-`loadConfig(path?) -> Promise<Config>` finds `deadtest.config.mjs` upward from cwd, applies
+`loadConfig(path?) -> Promise<Config>` finds `deadfresh.config.mjs` upward from cwd, applies
 defaults, validates with zod (human-readable errors naming the field), adds
-`configPath`, `rootDir` (config dir), absolute `cwd`, `outDir` (`<rootDir>/.deadtest`).
+`configPath`, `rootDir` (config dir), absolute `cwd`, `outDir` (`<rootDir>/.deadfresh`).
 
 ## Faults
 
@@ -94,8 +94,8 @@ label/blurb, used by every UI. Labels: Down, Hangs, Errors, Nonsense, Lost reply
 - faults apply to both listeners. Setting a fault also destroys open keep-alive sockets to that host.
   For `down`, a CONNECT is refused by destroying the socket.
 - **Write guard**: a POST/PUT/PATCH/DELETE to a host neither in `upstreams` nor matched by `allowWrites`
-  is not forwarded. Answer `403 {"error":"deadtest_write_blocked"}`, entry gets `blocked: true`.
-  DeadTest deliberately provokes double submits, so it must never do so against an account nobody vouched for.
+  is not forwarded. Answer `403 {"error":"deadfresh_write_blocked"}`, entry gets `blocked: true`.
+  DeadFresh deliberately provokes double submits, so it must never do so against an account nobody vouched for.
   With `ghost` the guard still applies, and so it does for a write that asks for an Upgrade.
   Limits: messages inside a WebSocket are not inspected, and traffic that ignores the proxy settings (raw TCP databases, SMTP)
   is neither guarded nor broken. `run.leaks` lists such connections (Linux only).
@@ -111,7 +111,7 @@ label/blurb, used by every UI. Labels: Down, Hangs, Errors, Nonsense, Lost reply
 `ca.mjs`: `ensureCA(dir) -> Promise<{ certPath, bundlePath, cert, key }>` creates once, reuses; key file mode 0600.
 `bundlePath` = system roots + ours, for tools that replace rather than extend.
 `env.mjs`: `proxyEnv(proxyUrl, ca) -> env` HTTP(S)_PROXY both cases, NO_PROXY loopback, `NODE_USE_ENV_PROXY=1`,
-`NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`, `DEADTEST=1`.
+`NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`, `DEADFRESH=1`.
 `leaks.mjs`: `findLeaks(rootPid, proxyPorts) -> Promise<[{pid, command, remote}]>` Linux only (`/proc`): walks the process
 tree's sockets for established non-loopback TCP connections, i.e. the app bypassed the proxy. `[]` on other OSes.
 
@@ -133,13 +133,13 @@ Browser launched with `proxy: { server: browserUrl }` and `ignoreHTTPSErrors`.
 A host first used in step N is only faulted from `cutAt`. Cases where the broken host was never contacted: `reached:false`,
 verdict `pass` unless the app crashed or `config.check` reported something.
 
-The run writes `.deadtest/runs/<runId>/report.json` atomically (tmp + rename) after every change worth showing, and
-`.deadtest/latest` (text: runId). `runId` = `YYYYMMDD-HHmmss`. Paths inside a report are relative to the run directory.
+The run writes `.deadfresh/runs/<runId>/report.json` atomically (tmp + rename) after every change worth showing, and
+`.deadfresh/latest` (text: runId). `runId` = `YYYYMMDD-HHmmss`. Paths inside a report are relative to the run directory.
 
 ```
 Run  { id, name, status:'discovering'|'running'|'done'|'baseline-failed'|'cancelled', problem, startedAt, finishedAt,
        configPath, hosts:[Host], faults:[id], journeys:[name], baseline:{[journey]:Case}, cases:[Case],
-       leaks:[], totals:{fail,warn,pass,pending,crashed} }     // crashed = cases DeadTest could not run; never a clean result
+       leaks:[], totals:{fail,warn,pass,pending,crashed} }     // crashed = cases DeadFresh could not run; never a clean result
 Host { host, role, sources:['server','browser'], requests, writes, firstStep }
 Case { id:'checkout--api.paylane.test--ghost', journey, host, role, fault, cutAt, status:'pending'|'running'|'done'|'crashed',
        verdict:'fail'|'warn'|'pass'|null, reached, completed, headline, findings:[Finding], steps:[Step], traffic:[TrafficEntry],
@@ -207,7 +207,7 @@ The runner passes both to `makeClip`, and preflight checks both.
 
 `src/report/index.mjs`: `writeReportHtml(runDir)` writes `report.html` beside the clips, the panel UI with the run inlined, works from `file://`.
 `junit.mjs`: `toJUnit(run, known) -> xml`.
-`src/known.mjs`: `deadtest.known.json` (committed) lists accepted failures `{ "version":1, "accepted": { "<caseId>": ["duplicate-write"] } }`.
+`src/known.mjs`: `deadfresh.known.json` (committed) lists accepted failures `{ "version":1, "accepted": { "<caseId>": ["duplicate-write"] } }`.
 `diffKnown(run, known) -> { newFailures, accepted, fixed }`.
 
 ## Panel (`src/panel/server.mjs`)
@@ -217,19 +217,19 @@ The runner passes both to `makeClip`, and preflight checks both.
 `GET /runs/:id/*` files with Range support and no path traversal; `POST /api/rehearse {hosts?,faults?,cases?,journeys?,cutAt?}` spawns the CLI
 (one at a time: a second request while one is starting or running gets 409; the UI's per-case re-check sends the case's `cutAt`);
 `POST /api/stop`. POSTs require a same-origin `Origin` header and JSON content type, and Host must be loopback.
-Stop (panel and `deadtest_stop`) sends SIGTERM and lets the CLI stop the app, stand-ins and browser itself: they run in process
+Stop (panel and `deadfresh_stop`) sends SIGTERM and lets the CLI stop the app, stand-ins and browser itself: they run in process
 groups of their own, which no signal to the CLI's group reaches. Only after 45 s does a second SIGTERM make the CLI quit at once
 (its exit hook kills the groups it started), then SIGKILL. Stop returns as soon as the CLI exits.
 
 ## CLI
 
-`deadtest init | discover | run | ci | panel | mcp | accept <caseId> | show <caseId>`; common flags `--config`, `--host`, `--fault`, `--case`, `--journey`,
+`deadfresh init | discover | run | ci | panel | mcp | accept <caseId> | show <caseId>`; common flags `--config`, `--host`, `--fault`, `--case`, `--journey`,
 `--cut-at`, `--workers`, `--json`, `--panel`. Exit codes: 0 clean, 1 failing cases (`ci`: only *new* ones), 2 could not run.
-Every summary (CLI, `deadtest_status`, `deadtest_findings`, panel, report) counts cases DeadTest could not run ("could not be tested")
+Every summary (CLI, `deadfresh_status`, `deadfresh_findings`, panel, report) counts cases DeadFresh could not run ("could not be tested")
 and never calls a run with any of them clean.
 
 ## MCP (`src/mcp.mjs`, stdio, stdout carries protocol only)
 
-`deadtest_setup` (inspect project, return a draft config + how to write a journey), `deadtest_discover`, `deadtest_rehearse` (starts in background,
-returns runId + panel URL; with `cases` and no `cutAt` it re-checks at the step those cases were found with), `deadtest_status` (waits up to `waitSeconds`), `deadtest_findings`, `deadtest_case` (findings, timeline, fix prompt and the
-strip as an **image**, so the session's agent judges what the user saw), `deadtest_panel` (start panel, return URL), `deadtest_accept`, `deadtest_stop`.
+`deadfresh_setup` (inspect project, return a draft config + how to write a journey), `deadfresh_discover`, `deadfresh_rehearse` (starts in background,
+returns runId + panel URL; with `cases` and no `cutAt` it re-checks at the step those cases were found with), `deadfresh_status` (waits up to `waitSeconds`), `deadfresh_findings`, `deadfresh_case` (findings, timeline, fix prompt and the
+strip as an **image**, so the session's agent judges what the user saw), `deadfresh_panel` (start panel, return URL), `deadfresh_accept`, `deadfresh_stop`.

@@ -159,7 +159,7 @@ describe('makeClip integration tests', () => {
   let rootTmp;
 
   before(async () => {
-    rootTmp = await fs.mkdtemp(path.join(os.tmpdir(), 'deadtest-clips-test-'));
+    rootTmp = await fs.mkdtemp(path.join(os.tmpdir(), 'deadfresh-clips-test-'));
     browser = await chromium.launch({ headless: true });
   });
 
@@ -529,7 +529,7 @@ describe('makeClip integration tests', () => {
           case: { id: 'missing-bin', verdict: 'pass' },
           outDir,
           browser,
-          ffmpegPath: '/nonexistent/deadtest-ffmpeg-missing',
+          ffmpegPath: '/nonexistent/deadfresh-ffmpeg-missing',
         }),
       (err) => {
         assert.equal(err.code, 'FFMPEG_NOT_FOUND');
@@ -547,7 +547,7 @@ describe('makeClip integration tests', () => {
     const { videoPath } = await recordTestWebm(browser, recDir, { scenario: 'short' });
 
     const beforeTmpEntries = (await fs.readdir(os.tmpdir())).filter((n) =>
-      n.startsWith('deadtest-clip-')
+      n.startsWith('deadfresh-clip-')
     );
 
     const results = await Promise.all([
@@ -581,7 +581,7 @@ describe('makeClip integration tests', () => {
     }
 
     const afterTmpEntries = (await fs.readdir(os.tmpdir())).filter((n) =>
-      n.startsWith('deadtest-clip-')
+      n.startsWith('deadfresh-clip-')
     );
     assert.equal(
       afterTmpEntries.length,

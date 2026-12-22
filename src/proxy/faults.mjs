@@ -58,7 +58,7 @@ export function isFault(id) {
 
 export const ERROR_BODY = '{"error":"service_unavailable"}';
 export const LIMIT_BODY = '{"error":"rate_limited"}';
-export const BLOCKED_BODY = '{"error":"deadtest_write_blocked"}';
+export const BLOCKED_BODY = '{"error":"deadfresh_write_blocked"}';
 export const GARBAGE_BODY = `<!DOCTYPE html>
 <html><head><title>Down for maintenance</title></head>
 <body><h1>We'll be back soon!</h1>

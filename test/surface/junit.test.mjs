@@ -29,11 +29,11 @@ const run = {
 test('junit marks new failures, skips accepted and unfinished, and stays well formed', () => {
   const xml = toJUnit(run, { version: 1, accepted: { 'checkout--api.pay.test--down': ['stuck-spinner'] } });
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
-  assert.match(xml, /<testsuites name="deadtest: Shop &lt;test&gt; &amp; &quot;co&quot;" tests="5" failures="1" errors="0" skipped="2"/);
+  assert.match(xml, /<testsuites name="deadfresh: Shop &lt;test&gt; &amp; &quot;co&quot;" tests="5" failures="1" errors="0" skipped="2"/);
   assert.match(xml, /<testsuite name="Checkout \/ api.pay.test" tests="3" failures="1" errors="0" skipped="1" time="6.100">/);
   assert.match(xml, /<failure type="duplicate-write" message="Customer is charged twice &amp; sees &quot;&lt;b&gt;Error&lt;\/b&gt;&quot;">/);
-  assert.match(xml, /re-check: deadtest run --case checkout--api.pay.test--ghost/);
-  assert.match(xml, /accepted in deadtest.known.json: stuck-spinner/);
+  assert.match(xml, /re-check: deadfresh run --case checkout--api.pay.test--ghost/);
+  assert.match(xml, /accepted in deadfresh.known.json: stuck-spinner/);
   assert.match(xml, /<skipped message="not finished \(pending\)"\/>/);
   assert.match(xml, /<system-out>\[warn\] raw-error: undefined shown<\/system-out>/);
   // nothing unescaped slipped through: every & starts an entity, no control characters remain.
@@ -54,5 +54,5 @@ test('a failed baseline is an error, never green', () => {
 
 test('the junit re-check line keeps the step the host broke at', () => {
   const cut = { ...run, cases: [{ ...run.cases[0], cutAt: 'Pay now' }] };
-  assert.match(toJUnit(cut), /re-check: deadtest run --case checkout--api.pay.test--ghost --cut-at &apos;Pay now&apos;</);
+  assert.match(toJUnit(cut), /re-check: deadfresh run --case checkout--api.pay.test--ghost --cut-at &apos;Pay now&apos;</);
 });

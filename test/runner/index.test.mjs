@@ -65,7 +65,7 @@ after(async () => {
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
 async function project(overrides = {}) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'deadtest-runner-run-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'deadfresh-runner-run-'));
   tmpDirs.push(dir);
   await fs.writeFile(path.join(dir, 'app.mjs'), APP);
   const raw = {
@@ -92,7 +92,7 @@ async function project(overrides = {}) {
     ...overrides,
   };
   const { config } = validateConfig(raw);
-  Object.assign(config, { rootDir: dir, cwd: dir, outDir: path.join(dir, '.deadtest'), configPath: path.join(dir, 'deadtest.config.mjs') });
+  Object.assign(config, { rootDir: dir, cwd: dir, outDir: path.join(dir, '.deadfresh'), configPath: path.join(dir, 'deadfresh.config.mjs') });
   return { dir, config };
 }
 
@@ -326,7 +326,7 @@ test('a fixed port another server already holds: the app is not started, and the
     const run = await rehearse({ config, runId: 'r9', deps: noClips });
     assert.equal(run.status, 'baseline-failed');
     assert.match(run.problem, new RegExp(`already running at 127\\.0\\.0\\.1:${config.port}`));
-    assert.match(run.problem, /remove port from deadtest\.config\.mjs and use \{port\} in url and start/);
+    assert.match(run.problem, /remove port from deadfresh\.config\.mjs and use \{port\} in url and start/);
     assert.deepEqual(await pidsOf(dir), [], 'the app was never started');
   } finally { other.close(); }
 });

@@ -33,7 +33,7 @@ function buildRichRun(runId, { withXss = false } = {}) {
     problem: null,
     startedAt: '2026-12-16T10:15:00.000Z',
     finishedAt: '2026-12-16T10:16:30.000Z',
-    configPath: '/tmp/deadtest.config.mjs',
+    configPath: '/tmp/deadfresh.config.mjs',
     hosts: [
       {
         host: 'api.paylane.test',
@@ -132,7 +132,7 @@ function buildRichRun(runId, { withXss = false } = {}) {
         strip: null,
         fixPrompt: withXss
           ? `Fix ${xssPayload}`
-          : 'Generate one idempotency key per checkout attempt and send it as Idempotency-Key on POST /v1/charges.\nRe-check: deadtest run --case checkout--api.paylane.test--ghost',
+          : 'Generate one idempotency key per checkout attempt and send it as Idempotency-Key on POST /v1/charges.\nRe-check: deadfresh run --case checkout--api.paylane.test--ghost',
       },
       {
         id: 'checkout--api.paylane.test--error',
@@ -300,8 +300,8 @@ test('escapeJsonForHtml escapes <, >, &, U+2028, and U+2029', () => {
 });
 
 test('static report from file://, XSS safety, keyboard nav, timeline seeking, and all UI states', async (t) => {
-  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'deadtest-panel-ui-'));
-  const outDir = path.join(tmpRoot, '.deadtest');
+  const tmpRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'deadfresh-panel-ui-'));
+  const outDir = path.join(tmpRoot, '.deadfresh');
   const runId = '20261216-101500';
   const runDir = path.join(outDir, 'runs', runId);
   const clipsDir = path.join(runDir, 'clips');
@@ -334,7 +334,7 @@ test('static report from file://, XSS safety, keyboard nav, timeline seeking, an
     const htmlContent = await fsp.readFile(htmlPath, 'utf8');
 
     // Verify embedded JSON script block contains no raw </script> or U+2028/U+2029
-    const dataMatch = htmlContent.match(/<script id="deadtest-report" type="application\/json">([\s\S]*?)<\/script>/);
+    const dataMatch = htmlContent.match(/<script id="deadfresh-report" type="application\/json">([\s\S]*?)<\/script>/);
     assert.ok(dataMatch, 'expected embedded report JSON script');
     assert.ok(!dataMatch[1].includes('</script>'));
     assert.ok(!dataMatch[1].includes('\u2028'));
@@ -426,7 +426,7 @@ test('static report from file://, XSS safety, keyboard nav, timeline seeking, an
   });
 
   await t.test('live panel renders empty, discovering, baseline-failed, cancelled, all-clean, disconnect, and zero horizontal overflow at 380px', async () => {
-    const emptyOutDir = path.join(tmpRoot, '.deadtest-live');
+    const emptyOutDir = path.join(tmpRoot, '.deadfresh-live');
     await fsp.mkdir(emptyOutDir, { recursive: true });
 
     const panel = await startPanel({
@@ -443,8 +443,8 @@ test('static report from file://, XSS safety, keyboard nav, timeline seeking, an
       await page.goto(panel.url);
       await page.waitForSelector('#empty-state:not([hidden])');
       const emptyText = await page.locator('#empty-state').textContent();
-      assert.ok(emptyText.includes('deadtest discover'));
-      assert.ok(emptyText.includes('deadtest run'));
+      assert.ok(emptyText.includes('deadfresh discover'));
+      assert.ok(emptyText.includes('deadfresh run'));
 
       // Helper to write latest run atomically
       const liveRunId = '20261216-102000';
@@ -542,10 +542,10 @@ test('static report from file://, XSS safety, keyboard nav, timeline seeking, an
         `Grid view overflow at 380px: ${gridOverflow.scrollWidth} > ${gridOverflow.innerWidth}`,
       );
 
-      // 5b. A case DeadTest could not run means the run is not clean
+      // 5b. A case DeadFresh could not run means the run is not clean
       await writeRun({
         ...cleanRun,
-        cases: cleanRun.cases.map((c, i) => (i === 0 ? { ...c, status: 'crashed', verdict: null, headline: 'DeadTest could not run this case: the browser closed' } : c)),
+        cases: cleanRun.cases.map((c, i) => (i === 0 ? { ...c, status: 'crashed', verdict: null, headline: 'DeadFresh could not run this case: the browser closed' } : c)),
         totals: { fail: 0, warn: 0, pass: cleanRun.cases.length - 1, pending: 0, crashed: 1 },
       });
       await page.waitForFunction(() => document.querySelector('#run-tally')?.textContent.includes('1 could not be tested'));

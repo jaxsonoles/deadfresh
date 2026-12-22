@@ -24,7 +24,7 @@ function findingsText(c) {
 
 /**
  * @param {any} run Run object
- * @param {any} [known] deadtest.known.json content
+ * @param {any} [known] deadfresh.known.json content
  * @returns {string}
  */
 export function toJUnit(run, known) {
@@ -44,17 +44,17 @@ export function toJUnit(run, known) {
     const tcs = cases.map((c) => {
       st += Number(c.durationMs) || 0;
       const name = `${LABELS[c.fault] || c.fault} (${c.fault}): ${c.headline || (c.verdict === 'pass' ? 'Failed politely' : c.verdict || c.status)}`;
-      const open = `    <testcase classname="${xmlEscape(`deadtest.${c.journey}.${c.host}`)}" name="${xmlEscape(name)}" time="${secs(c.durationMs)}">`;
+      const open = `    <testcase classname="${xmlEscape(`deadfresh.${c.journey}.${c.host}`)}" name="${xmlEscape(name)}" time="${secs(c.durationMs)}">`;
       let body = '';
       if (c.status !== 'done' && c.status !== 'crashed') {
         ss++; body = `\n      <skipped message="${xmlEscape(`not finished (${c.status})`)}"/>`;
       } else if (isNew.has(c.id)) {
         sf++;
         const f = isNew.get(c.id);
-        body = `\n      <failure type="${xmlEscape(f.checks.join(','))}" message="${xmlEscape(c.headline || 'failed')}">${xmlEscape(`${findingsText(c)}\nre-check: deadtest run --case ${shellWord(c.id)}${c.cutAt && c.cutAt !== 'start' ? ` --cut-at ${shellWord(c.cutAt)}` : ''}`)}</failure>`;
+        body = `\n      <failure type="${xmlEscape(f.checks.join(','))}" message="${xmlEscape(c.headline || 'failed')}">${xmlEscape(`${findingsText(c)}\nre-check: deadfresh run --case ${shellWord(c.id)}${c.cutAt && c.cutAt !== 'start' ? ` --cut-at ${shellWord(c.cutAt)}` : ''}`)}</failure>`;
       } else if (isAccepted.has(c.id)) {
         ss++;
-        body = `\n      <skipped message="${xmlEscape(`accepted in deadtest.known.json: ${isAccepted.get(c.id).checks.join(', ')}`)}"/>`;
+        body = `\n      <skipped message="${xmlEscape(`accepted in deadfresh.known.json: ${isAccepted.get(c.id).checks.join(', ')}`)}"/>`;
       } else if (c.verdict === 'warn') {
         body = `\n      <system-out>${xmlEscape(findingsText(c))}</system-out>`;
       }
@@ -65,7 +65,7 @@ export function toJUnit(run, known) {
   }
   if (run?.status === 'baseline-failed') {
     errors++; total++;
-    suites.push(`  <testsuite name="baseline" tests="1" failures="0" errors="1" skipped="0" time="0.000">\n    <testcase classname="deadtest.baseline" name="normal journey" time="0.000">\n      <error message="${xmlEscape(run.problem || 'baseline failed')}"/>\n    </testcase>\n  </testsuite>`);
+    suites.push(`  <testsuite name="baseline" tests="1" failures="0" errors="1" skipped="0" time="0.000">\n    <testcase classname="deadfresh.baseline" name="normal journey" time="0.000">\n      <error message="${xmlEscape(run.problem || 'baseline failed')}"/>\n    </testcase>\n  </testsuite>`);
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="${xmlEscape(`deadtest: ${run?.name || ''}`)}" tests="${total}" failures="${failures}" errors="${errors}" skipped="${skipped}" time="${secs(time)}">\n${suites.join('\n')}\n</testsuites>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites name="${xmlEscape(`deadfresh: ${run?.name || ''}`)}" tests="${total}" failures="${failures}" errors="${errors}" skipped="${skipped}" time="${secs(time)}">\n${suites.join('\n')}\n</testsuites>\n`;
 }

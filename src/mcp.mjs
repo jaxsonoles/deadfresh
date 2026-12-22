@@ -1,5 +1,5 @@
 // MCP server on stdio for coding agents. stdout carries the protocol only.
-// Rehearsals run as detached child CLIs; their state is read back from .deadtest/runs/<id>/report.json.
+// Rehearsals run as detached child CLIs; their state is read back from .deadfresh/runs/<id>/report.json.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -26,8 +26,8 @@ const IMAGE_SMALL = 350_000;
 const CLEANUP_GRACE_MS = 45_000;
 const FORCE_KILL_MS = 2000;
 
-export const INSTRUCTIONS = `DeadTest rehearses the day an outside service (payments, email, maps, auth, AI) goes down, and films what the customer sees.
-Order: deadtest_setup (draft config) -> write a journey -> deadtest_discover (checks the journey, lists hosts) -> deadtest_rehearse (background) -> deadtest_status -> deadtest_findings -> deadtest_case (look at the picture) -> fix -> deadtest_rehearse with cases: [id] to re-check.
+export const INSTRUCTIONS = `DeadFresh rehearses the day an outside service (payments, email, maps, auth, AI) goes down, and films what the customer sees.
+Order: deadfresh_setup (draft config) -> write a journey -> deadfresh_discover (checks the journey, lists hosts) -> deadfresh_rehearse (background) -> deadfresh_status -> deadfresh_findings -> deadfresh_case (look at the picture) -> fix -> deadfresh_rehearse with cases: [id] to re-check.
 Every tool takes an optional absolute projectDir; the default is the folder this server started in.`;
 
 class ToolError extends Error {}
@@ -76,15 +76,15 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
   function locate(dir) {
     const configPath = findConfig(dir);
     const rootDir = configPath ? path.dirname(configPath) : dir;
-    return { configPath, rootDir, outDir: path.join(rootDir, '.deadtest') };
+    return { configPath, rootDir, outDir: path.join(rootDir, '.deadfresh') };
   }
 
   async function projectConfig(dir) {
     try {
       return await loadConfig(undefined, { cwd: dir });
     } catch (err) {
-      if (err instanceof ConfigError && err.field === '(file)' && /No deadtest/.test(err.message)) {
-        throw new ToolError(`No ${CONFIG_FILE} in ${dir} or any folder above it. Call deadtest_setup with write: true to draft one.`);
+      if (err instanceof ConfigError && err.field === '(file)' && /No deadfresh/.test(err.message)) {
+        throw new ToolError(`No ${CONFIG_FILE} in ${dir} or any folder above it. Call deadfresh_setup with write: true to draft one.`);
       }
       throw err;
     }
@@ -168,7 +168,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
     const bad = (run.cases || []).filter((k) => k.verdict === 'fail' || k.verdict === 'warn' || k.status === 'crashed')
       .sort((a, b) => (a.verdict === 'warn') - (b.verdict === 'warn'));
     const lines = bad.slice(0, max).map((k) => `  ${k.verdict === 'warn' ? 'WARN' : k.status === 'crashed' && !k.verdict ? 'NOT TESTED' : 'FAIL'} ${k.id}  ${labels[k.fault] || k.fault}: ${caseHeadline(k)}`);
-    if (bad.length > max) lines.push(`  ... ${bad.length - max} more (deadtest_findings)`);
+    if (bad.length > max) lines.push(`  ... ${bad.length - max} more (deadfresh_findings)`);
     return lines;
   }
 
@@ -184,7 +184,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       const failed = (b?.steps || []).find((s) => s.status === 'failed');
       if (failed) out.push(`  ${journey}: step "${failed.name}" failed: ${String(failed.error || '').split('\n')[0].slice(0, 200)}`);
     }
-    out.push('Fix the journey (or the app), then call deadtest_discover to check it.');
+    out.push('Fix the journey (or the app), then call deadfresh_discover to check it.');
     return out.join('\n');
   }
 
@@ -194,7 +194,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
     if (!run) {
       if (entry && entry.exitCode !== null) return `Run ${runId} stopped (exit code ${entry.exitCode}) before it wrote a report.\n${logTail(entry.logPath)}`;
       if (entry) return `Run ${runId} is starting.`;
-      return runId ? `No run ${runId} in ${runsDir(outDir)}.` : `No runs yet in ${runsDir(outDir)}. Call deadtest_rehearse.`;
+      return runId ? `No run ${runId} in ${runsDir(outDir)}.` : `No runs yet in ${runsDir(outDir)}. Call deadfresh_rehearse.`;
     }
     const t = totalsOf(run);
     const total = (run.cases || []).length;
@@ -203,7 +203,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
     if (run.status === 'baseline-failed') return `${head}\n${baselineProblem(run)}`;
     const out = [];
     if (!total && run.status === 'done') {
-      out.push(`${head} Discovery finished.`, hostsText(run), 'Next: deadtest_rehearse to break each host in turn.');
+      out.push(`${head} Discovery finished.`, hostsText(run), 'Next: deadfresh_rehearse to break each host in turn.');
       return out.join('\n');
     }
     if (!total) out.push(`${head} Walking the normal journey first.`);
@@ -213,10 +213,10 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
     if (entry && entry.exitCode !== null && !isTerminal(run.status)) {
       out.push(`The rehearsal process stopped (exit code ${entry.exitCode}) before finishing. Last log lines:`, logTail(entry.logPath));
     } else if (!isTerminal(run.status)) {
-      out.push(`Next: deadtest_status with runId ${run.id} and waitSeconds 120.${panelUrl ? ` The user can watch at ${panelUrl}` : ''}`);
+      out.push(`Next: deadfresh_status with runId ${run.id} and waitSeconds 120.${panelUrl ? ` The user can watch at ${panelUrl}` : ''}`);
     } else if (t.fail || t.warn || t.crashed) {
-      if (t.crashed) out.push(`DeadTest could not test ${plural(t.crashed, 'case')}, so this is not a clean result.`);
-      out.push('Next: deadtest_case with a caseId above to see the frames, evidence and fix prompt.');
+      if (t.crashed) out.push(`DeadFresh could not test ${plural(t.crashed, 'case')}, so this is not a clean result.`);
+      out.push('Next: deadfresh_case with a caseId above to see the frames, evidence and fix prompt.');
     } else if (run.status === 'done') {
       out.push('No customer-facing problems found.');
     }
@@ -225,23 +225,23 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
 
   // ---------- server ----------
 
-  const server = new McpServer({ name: 'deadtest', version: VERSION }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: 'deadfresh', version: VERSION }, { instructions: INSTRUCTIONS });
   const projectDirArg = z.string().optional().describe('Absolute path of the project folder. Default: the folder the server started in.');
   const runIdArg = z.string().optional().describe('Run id (YYYYMMDD-HHmmss). Default: the latest run.');
 
   const tool = (name, description, inputSchema, handler) => server.registerTool(name, { description, inputSchema }, async (args, extra) => {
     try { return await handler(args || {}, extra); } catch (err) {
       if (err instanceof ToolError || err instanceof ConfigError || err instanceof UsageError) return errorText(err.message);
-      return errorText(`deadtest failed: ${err?.message || err}`);
+      return errorText(`deadfresh failed: ${err?.message || err}`);
     }
   });
 
-  tool('deadtest_setup',
-    'Start here when the project has no deadtest.config.mjs, or the user asks what their app does when Stripe, email, maps, auth or another outside service goes down. '
+  tool('deadfresh_setup',
+    'Start here when the project has no deadfresh.config.mjs, or the user asks what their app does when Stripe, email, maps, auth or another outside service goes down. '
     + 'Reads package.json, pyproject, requirements, docker-compose and env example key names (never .env values), guesses the start command, port and outside hosts, '
     + 'and returns a draft config plus a short guide to writing a journey. Pass write: true to save it (never overwrites). '
-    + 'Next: replace the placeholder journey with a real customer flow, then call deadtest_discover.',
-    { projectDir: projectDirArg, write: z.boolean().optional().describe('Save the draft as deadtest.config.mjs if none exists.') },
+    + 'Next: replace the placeholder journey with a real customer flow, then call deadfresh_discover.',
+    { projectDir: projectDirArg, write: z.boolean().optional().describe('Save the draft as deadfresh.config.mjs if none exists.') },
     async ({ projectDir, write }) => {
       const dir = projectDirOf(projectDir);
       const res = await setupProject(dir, { write: Boolean(write) });
@@ -258,16 +258,16 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       return text(out.join('\n'));
     });
 
-  tool('deadtest_discover',
+  tool('deadfresh_discover',
     'Walks each journey once with nothing broken and lists the outside hosts it touches (role, server or browser, writes). '
-    + 'Use after writing or changing a journey: it proves the journey passes and shows what deadtest_rehearse will break. '
+    + 'Use after writing or changing a journey: it proves the journey passes and shows what deadfresh_rehearse will break. '
     + 'Waits up to waitSeconds (default 60). If a step fails, the answer names it; fix that before rehearsing.',
     { projectDir: projectDirArg, waitSeconds: z.number().int().min(0).max(MAX_WAIT).optional() },
     async ({ projectDir, waitSeconds = 60 }, extra) => {
       const dir = projectDirOf(projectDir);
       const config = await projectConfig(dir);
       const busy = activeChild(config.outDir);
-      if (busy) return errorText(`Run ${busy.runId} is still going. Call deadtest_status, or deadtest_stop first.`);
+      if (busy) return errorText(`Run ${busy.runId} is still going. Call deadfresh_status, or deadfresh_stop first.`);
       const problems = await preflight({ ffmpeg: false, browser: true });
       if (problems.length) return errorText(`Missing tools:\n${problems.map((p) => `- ${p}`).join('\n')}`);
       const runId = newRunId(config.outDir);
@@ -277,10 +277,10 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       return text(warn + await statusText(config.outDir, runId, entry));
     });
 
-  tool('deadtest_rehearse',
+  tool('deadfresh_rehearse',
     'Breaks each outside host in turn (down, hangs, errors, nonsense, lost reply) during the journeys and films what the customer sees. '
     + 'Starts in the background and returns at once with a runId and a panel URL to give the user. A full run takes minutes. '
-    + 'Next: deadtest_status with waitSeconds. To re-check one fix, pass cases: [caseId].',
+    + 'Next: deadfresh_status with waitSeconds. To re-check one fix, pass cases: [caseId].',
     {
       projectDir: projectDirArg,
       hosts: z.array(z.string()).optional().describe('Only these hosts.'),
@@ -294,7 +294,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       const dir = projectDirOf(projectDir);
       const config = await projectConfig(dir);
       const busy = activeChild(config.outDir);
-      if (busy) return errorText(`Run ${busy.runId} is still going. Call deadtest_status, or deadtest_stop first.`);
+      if (busy) return errorText(`Run ${busy.runId} is still going. Call deadfresh_status, or deadfresh_stop first.`);
       // A re-check breaks the host at the same step the case was found with, unless told otherwise.
       if (cutAt === undefined && cases?.length) {
         const cuts = [...new Set(cases.map((id) => findCase(config.outDir, id)?.case.cutAt).filter(Boolean))];
@@ -313,7 +313,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       const out = [`Rehearsal started: run ${runId}${scope ? ` (${scope})` : ''}.`];
       for (const w of [...(config.warnings || []), ...sel.notes]) out.push(`Note: ${w}`);
       if (panelUrl) out.push(`The user can watch it live at ${panelUrl}`);
-      out.push(`Next: deadtest_status with runId ${runId} and waitSeconds 120.`);
+      out.push(`Next: deadfresh_status with runId ${runId} and waitSeconds 120.`);
       return text(out.join('\n'));
     });
 
@@ -331,31 +331,31 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
     }
   }
 
-  tool('deadtest_status',
+  tool('deadfresh_status',
     'Progress of a run: how many cases finished and the failing ones so far. Waits up to waitSeconds (max 300) for the run to finish. '
-    + 'Next when done: deadtest_findings for the full list, or deadtest_case for one case.',
+    + 'Next when done: deadfresh_findings for the full list, or deadfresh_case for one case.',
     { projectDir: projectDirArg, runId: runIdArg, waitSeconds: z.number().int().min(0).max(MAX_WAIT).optional() },
     async ({ projectDir, runId, waitSeconds = 0 }, extra) => {
       checkRunId(runId);
       const dir = projectDirOf(projectDir);
       const { outDir } = locate(dir);
       const id = runId || latestRunId(outDir) || activeChild(outDir)?.runId;
-      if (!id) return text(`No runs yet in ${runsDir(outDir)}. Call deadtest_rehearse.`);
+      if (!id) return text(`No runs yet in ${runsDir(outDir)}. Call deadfresh_rehearse.`);
       const entry = children.get(`${outDir}\n${id}`);
       await waitFor(outDir, id, entry, waitSeconds, extra?.signal);
       return text(await statusText(outDir, id, entry, panels.get(outDir)?.url));
     });
 
-  tool('deadtest_findings',
-    'One line per failing or warning case of a run, grouped by host, with case ids. Marks failures already accepted in deadtest.known.json. '
-    + 'Next: deadtest_case on the worst one.',
+  tool('deadfresh_findings',
+    'One line per failing or warning case of a run, grouped by host, with case ids. Marks failures already accepted in deadfresh.known.json. '
+    + 'Next: deadfresh_case on the worst one.',
     { projectDir: projectDirArg, runId: runIdArg, include: z.enum(['problems', 'all']).optional().describe("'problems' (default): fail and warn only."), limit: z.number().int().min(1).max(500).optional() },
     async ({ projectDir, runId, include = 'problems', limit = 40 }) => {
       checkRunId(runId);
       const dir = projectDirOf(projectDir);
       const { outDir, rootDir } = locate(dir);
       const run = readRun(outDir, runId);
-      if (!run) return errorText(runId ? `No run ${runId} in ${runsDir(outDir)}.` : `No runs yet in ${runsDir(outDir)}. Call deadtest_rehearse.`);
+      if (!run) return errorText(runId ? `No run ${runId} in ${runsDir(outDir)}.` : `No runs yet in ${runsDir(outDir)}. Call deadfresh_rehearse.`);
       if (run.status === 'baseline-failed') return text(`Run ${run.id}: baseline-failed.\n${baselineProblem(run)}`);
       const { loadKnown, diffKnown } = await import('./known.mjs');
       let known; try { known = loadKnown(rootDir); } catch { known = undefined; }
@@ -384,15 +384,15 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       }
       if (n >= limit) out.push(`Showing ${limit}. Pass limit to see more.`);
       if (!byHost.size) out.push(include === 'all' ? 'No cases.' : 'No failing or warning cases.');
-      if (diff.fixed.length) out.push(`Now fixed, can be removed from deadtest.known.json: ${diff.fixed.map((f) => f.caseId).join(', ')}`);
-      if (byHost.size) out.push('Next: deadtest_case with a caseId.');
+      if (diff.fixed.length) out.push(`Now fixed, can be removed from deadfresh.known.json: ${diff.fixed.map((f) => f.caseId).join(', ')}`);
+      if (byHost.size) out.push('Next: deadfresh_case with a caseId.');
       return text(out.join('\n'));
     });
 
-  tool('deadtest_case',
+  tool('deadfresh_case',
     'Everything about one case: findings, step timeline, the ready-to-use fix prompt, the clip path, and a picture strip of keyframes as an image. '
     + 'Look at the picture and judge what the customer sees before changing code. '
-    + 'Next: fix the app, then deadtest_rehearse with cases: [caseId] to re-check.',
+    + 'Next: fix the app, then deadfresh_rehearse with cases: [caseId] to re-check.',
     { projectDir: projectDirArg, caseId: z.string().describe('Case id, e.g. checkout--api.stripe.com--ghost.'), runId: runIdArg },
     async ({ projectDir, caseId, runId }) => {
       checkRunId(runId);
@@ -431,8 +431,8 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       return { content };
     });
 
-  tool('deadtest_panel',
-    'Starts the local DeadTest panel (live runs, clips, findings) and returns its URL. Give the URL to the user so they can watch.',
+  tool('deadfresh_panel',
+    'Starts the local DeadFresh panel (live runs, clips, findings) and returns its URL. Give the URL to the user so they can watch.',
     { projectDir: projectDirArg },
     async ({ projectDir }) => {
       const dir = projectDirOf(projectDir);
@@ -441,8 +441,8 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       return text(`Panel: ${panel.url}`);
     });
 
-  tool('deadtest_accept',
-    "Records a case's current failures as accepted in deadtest.known.json, so `deadtest ci` stops failing on them. "
+  tool('deadfresh_accept',
+    "Records a case's current failures as accepted in deadfresh.known.json, so `deadfresh ci` stops failing on them. "
     + 'Only when the user agreed the behaviour is acceptable for now.',
     { projectDir: projectDirArg, caseId: z.string(), runId: runIdArg },
     async ({ projectDir, caseId, runId }) => {
@@ -459,7 +459,7 @@ export async function startMcpServer({ stdin = process.stdin, stdout = process.s
       return text(`Accepted ${checks.join(', ')} for ${caseId} in ${p}. Commit that file.`);
     });
 
-  tool('deadtest_stop',
+  tool('deadfresh_stop',
     'Stops a discovery or rehearsal that this server started. App processes are cleaned up.',
     { projectDir: projectDirArg, runId: runIdArg },
     async ({ projectDir, runId }) => {
@@ -507,7 +507,7 @@ export function imageBlock(pngPath) {
   if (png.length <= IMAGE_SMALL) return { data: png.toString('base64'), mimeType: 'image/png' };
   try {
     const key = createHash('sha256').update(`${pngPath}:${statSync(pngPath).mtimeMs}`).digest('hex').slice(0, 16);
-    const jpg = path.join(tmpdir(), `deadtest-strip-${key}.jpg`);
+    const jpg = path.join(tmpdir(), `deadfresh-strip-${key}.jpg`);
     if (!existsSync(jpg)) {
       const r = spawnSync(ffmpegPaths().ffmpegPath, ['-v', 'error', '-y', '-i', pngPath, '-q:v', '5', jpg], { stdio: 'ignore', timeout: 15000 });
       if (r.status !== 0) throw new Error('ffmpeg failed');

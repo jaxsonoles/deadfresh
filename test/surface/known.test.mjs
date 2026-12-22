@@ -53,7 +53,7 @@ test('accept, save and load round trip, sorted and deduplicated', () => {
     acceptCase(known, fail('a', 'lost-state'));
     acceptCase(known, fail('a', 'lost-state'));
     saveKnown(dir, known);
-    const text = readFileSync(path.join(dir, 'deadtest.known.json'), 'utf8');
+    const text = readFileSync(path.join(dir, 'deadfresh.known.json'), 'utf8');
     assert.deepEqual(Object.keys(JSON.parse(text).accepted), ['a', 'z']);
     assert.deepEqual(JSON.parse(text).accepted.z, ['duplicate-write', 'lost-state']);
     assert.deepEqual(loadKnown(dir).accepted.a, ['lost-state']);
@@ -63,9 +63,9 @@ test('accept, save and load round trip, sorted and deduplicated', () => {
 test('a broken known file explains the expected shape', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'dt-known-'));
   try {
-    writeFileSync(path.join(dir, 'deadtest.known.json'), '{ nope');
+    writeFileSync(path.join(dir, 'deadfresh.known.json'), '{ nope');
     assert.throws(() => loadKnown(dir), /not valid JSON.*"accepted"/);
-    writeFileSync(path.join(dir, 'deadtest.known.json'), '{"version":1}');
+    writeFileSync(path.join(dir, 'deadfresh.known.json'), '{"version":1}');
     assert.throws(() => loadKnown(dir), /needs an "accepted" object/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

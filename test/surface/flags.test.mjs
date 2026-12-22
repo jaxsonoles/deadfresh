@@ -16,8 +16,8 @@ test('lists accept commas and repeats', () => {
 });
 
 test('the arguments the panel spawns parse', () => {
-  const p = parseFlags(['run', '--run-id', '20261216-104419', '--config', '/x/deadtest.config.mjs', '--host', 'api.paylane.test', '--fault', 'down', '--case', 'checkout--api.paylane.test--down', '--journey', 'Checkout']);
-  assert.equal(p.flags.config, '/x/deadtest.config.mjs');
+  const p = parseFlags(['run', '--run-id', '20261216-104419', '--config', '/x/deadfresh.config.mjs', '--host', 'api.paylane.test', '--fault', 'down', '--case', 'checkout--api.paylane.test--down', '--journey', 'Checkout']);
+  assert.equal(p.flags.config, '/x/deadfresh.config.mjs');
   assert.deepEqual(p.flags.case, ['checkout--api.paylane.test--down']);
   assert.deepEqual(p.flags.journey, ['Checkout']);
   assert.equal(p.flags['run-id'], '20261216-104419');
@@ -69,7 +69,7 @@ test('case line without colour uses words and no escape codes', () => {
 
 function project() {
   const dir = mkdtempSync(path.join(tmpdir(), 'dt-flags-'));
-  const outDir = path.join(dir, '.deadtest');
+  const outDir = path.join(dir, '.deadfresh');
   const config = { outDir, journeys: [{ name: 'Checkout' }, { name: 'Sign up' }], hosts: { roles: { 'api.paylane.test': 'payments' } }, upstreams: {} };
   return { dir, outDir, config };
 }

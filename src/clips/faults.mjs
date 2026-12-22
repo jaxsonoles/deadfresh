@@ -1,5 +1,5 @@
 /**
- * Plain-language fault labels and verdict helpers for DeadTest clips.
+ * Plain-language fault labels and verdict helpers for DeadFresh clips.
  * Self-contained so src/clips has no hard coupling to other modules under parallel development.
  */
 

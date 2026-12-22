@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
-export const CONFIG_FILE = 'deadtest.config.mjs';
+export const CONFIG_FILE = 'deadfresh.config.mjs';
 export const FAULT_IDS = ['down', 'hang', 'error', 'garbage', 'ghost', 'slow', 'limit'];
 export const DEFAULT_FAULTS = ['down', 'hang', 'error', 'garbage', 'ghost'];
 export const ROLES = ['payments', 'email', 'maps', 'analytics', 'auth', 'orders', 'cdn', 'ai', 'other'];
@@ -189,7 +189,7 @@ export function validateConfig(raw, { configPath } = {}) {
   return { config, warnings };
 }
 
-/** Find deadtest.config.mjs from `dir` upward. */
+/** Find deadfresh.config.mjs from `dir` upward. */
 export function findConfig(dir = process.cwd()) {
   let cur = path.resolve(dir);
   for (;;) {
@@ -212,12 +212,12 @@ export async function loadConfig(configPath, { cwd = process.cwd() } = {}) {
     const abs = path.resolve(cwd, configPath);
     if (existsSync(abs) && statSync(abs).isDirectory()) file = findConfig(abs);
     else if (existsSync(abs)) file = abs;
-    else throw new ConfigError(`Config file not found: ${abs}\n  Run \`deadtest init\` to create one, or pass --config <path>.`, [{ field: '--config', message: 'not found' }]);
+    else throw new ConfigError(`Config file not found: ${abs}\n  Run \`deadfresh init\` to create one, or pass --config <path>.`, [{ field: '--config', message: 'not found' }]);
   } else {
     file = findConfig(cwd);
   }
   if (!file) {
-    throw new ConfigError(`No ${CONFIG_FILE} found in ${path.resolve(cwd)} or any folder above it.\n  Run \`deadtest init\` to create one.`, [{ field: '(file)', message: 'not found' }]);
+    throw new ConfigError(`No ${CONFIG_FILE} found in ${path.resolve(cwd)} or any folder above it.\n  Run \`deadfresh init\` to create one.`, [{ field: '(file)', message: 'not found' }]);
   }
   let mod;
   try {
@@ -233,7 +233,7 @@ export async function loadConfig(configPath, { cwd = process.cwd() } = {}) {
   config.configPath = file;
   config.rootDir = rootDir;
   config.cwd = path.resolve(rootDir, config.cwd);
-  config.outDir = path.join(rootDir, '.deadtest');
+  config.outDir = path.join(rootDir, '.deadfresh');
   Object.defineProperty(config, 'warnings', { value: warnings, enumerable: false, writable: true });
   return config;
 }

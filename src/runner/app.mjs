@@ -167,7 +167,7 @@ export async function startProcess(command, opts = {}) {
   if (signal?.aborted) throw abortError(signal);
   if (readyUrl && await listening(readyUrl) === true) {
     const u = new URL(readyUrl);
-    throw new Error(`${name} cannot start: another server is already running at ${u.host}. DeadTest has to start its own copy behind its proxy, or it would be testing the wrong server. ${opts.inUseHint || 'Stop the other server and run again.'}`);
+    throw new Error(`${name} cannot start: another server is already running at ${u.host}. DeadFresh has to start its own copy behind its proxy, or it would be testing the wrong server. ${opts.inUseHint || 'Stop the other server and run again.'}`);
   }
   const handle = spawnGroup(withPort(command, port), { cwd, env, signal, name });
   if (!readyUrl) return handle;

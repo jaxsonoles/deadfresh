@@ -1,6 +1,6 @@
 // Guess what an outside host does for the app, from well-known domains and host keywords.
 // Pure, no dependencies. The role decides how bad a failure is (a double charge is worse
-// than a double analytics ping) and how DeadTest talks about the host.
+// than a double analytics ping) and how DeadFresh talks about the host.
 
 /** @typedef {'payments'|'email'|'maps'|'analytics'|'auth'|'orders'|'cdn'|'ai'|'other'} Role */
 

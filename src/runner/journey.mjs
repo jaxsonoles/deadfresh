@@ -6,7 +6,7 @@ const CEILING_GRACE_MS = 150;
 
 /** Private sentinel thrown out of journey.run() once a step has finally failed. */
 class StopJourney extends Error {
-  constructor() { super('DeadTest stopped the journey after a failed step'); this.name = 'StopJourney'; }
+  constructor() { super('DeadFresh stopped the journey after a failed step'); this.name = 'StopJourney'; }
 }
 
 class StepTimeout extends Error {

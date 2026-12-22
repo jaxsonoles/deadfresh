@@ -139,7 +139,7 @@ export function rehearse(opts) { return orchestrate({ ...opts, mode: 'rehearse' 
 
 async function orchestrate({ config, only = {}, onEvent, signal, runId, deps, mode }) {
   const d = await loadDeps(deps);
-  const outDir = config.outDir || path.join(config.rootDir || process.cwd(), '.deadtest');
+  const outDir = config.outDir || path.join(config.rootDir || process.cwd(), '.deadfresh');
   runId ||= newRunId(outDir);
   const runDir = path.join(outDir, 'runs', runId);
   await fs.mkdir(runDir, { recursive: true });
@@ -215,7 +215,7 @@ async function orchestrate({ config, only = {}, onEvent, signal, runId, deps, mo
     run.hosts = hostsOf(run, config, d.roles);
     const blocked = blockedHosts(run);
     if (blocked.length) {
-      problems.unshift(`The normal journey tried to write to ${list(blocked)}, and DeadTest blocked ${blocked.length === 1 ? 'it' : 'them'} because nobody said ${blocked.length === 1 ? 'it is' : 'they are'} safe to write to. DeadTest presses buttons twice on purpose, so it never sends writes to a real account. Point ${blocked.length === 1 ? 'that host' : 'those hosts'} at a sandbox or stand-in with \`upstreams\` in ${config.configPath ? path.basename(config.configPath) : 'deadtest.config.mjs'}, or list ${blocked.length === 1 ? 'it' : 'them'} in \`allowWrites\` once you are sure ${blocked.length === 1 ? 'it is' : 'they are'} a test account.`);
+      problems.unshift(`The normal journey tried to write to ${list(blocked)}, and DeadFresh blocked ${blocked.length === 1 ? 'it' : 'them'} because nobody said ${blocked.length === 1 ? 'it is' : 'they are'} safe to write to. DeadFresh presses buttons twice on purpose, so it never sends writes to a real account. Point ${blocked.length === 1 ? 'that host' : 'those hosts'} at a sandbox or stand-in with \`upstreams\` in ${config.configPath ? path.basename(config.configPath) : 'deadfresh.config.mjs'}, or list ${blocked.length === 1 ? 'it' : 'them'} in \`allowWrites\` once you are sure ${blocked.length === 1 ? 'it is' : 'they are'} a test account.`);
     }
     if (problems.length) return await finish('baseline-failed', problems.join(' '));
 
@@ -237,7 +237,7 @@ async function orchestrate({ config, only = {}, onEvent, signal, runId, deps, mo
     const missing = caseFilter ? [...caseFilter].filter((id) => !run.cases.some((k) => k.id === id)) : [];
     if (missing.length) {
       run.cases = [];
-      return await finish('baseline-failed', `DeadTest could not set up ${missing.length === 1 ? 'the case' : 'the cases'} ${list(missing.map((id) => `"${id}"`))}: ${missing.map((id) => missingReason(id, config, run)).join(' ')} Nothing was tested.`);
+      return await finish('baseline-failed', `DeadFresh could not set up ${missing.length === 1 ? 'the case' : 'the cases'} ${list(missing.map((id) => `"${id}"`))}: ${missing.map((id) => missingReason(id, config, run)).join(' ')} Nothing was tested.`);
     }
     run.status = 'running';
     await writer.flush();
@@ -257,7 +257,7 @@ async function orchestrate({ config, only = {}, onEvent, signal, runId, deps, mo
     return await finish(ac.signal.aborted ? 'cancelled' : 'done');
   } catch (err) {
     if (ac.signal.aborted) return await finish('cancelled');
-    return await finish('baseline-failed', `DeadTest could not run: ${errorText(err)}`);
+    return await finish('baseline-failed', `DeadFresh could not run: ${errorText(err)}`);
   } finally {
     signal?.removeEventListener('abort', onAbort);
     if (ownBrowser) await withCeiling(() => ownBrowser.close(), 10000, () => new Error('browser close timed out')).catch(() => {});
@@ -289,7 +289,7 @@ function baselineProblem(j, b) {
   if (!b.completed) {
     const failed = b.steps.find((s) => s.status === 'failed');
     const where = failed ? `at step "${failed.name}": ${failed.error}` : `: ${b.error || 'the journey code threw'}`;
-    return `The normal "${j.name}" journey failed ${where}. DeadTest needs every journey to pass with all services up before it breaks one. Fix the journey or the app and run again.`;
+    return `The normal "${j.name}" journey failed ${where}. DeadFresh needs every journey to pass with all services up before it breaks one. Fix the journey or the app and run again.`;
   }
   return null;
 }
@@ -301,8 +301,8 @@ function missingReason(id, config, run) {
   const [j, host, fault] = parts;
   const journey = (config.journeys || []).find((x) => slug(x.name) === j);
   if (!journey) return `No journey in the config is called "${j}".`;
-  if (!FAULTS[fault]) return `"${fault}" is not a fault DeadTest knows (${Object.keys(FAULTS).join(', ')}).`;
-  if (run.baseline[journey.name] && !hostList(run.baseline[journey.name].traffic, config).includes(host)) return `The normal "${journey.name}" journey did not contact ${host} this time, or the config leaves it out. Run deadtest discover to see the hosts it contacts now.`;
+  if (!FAULTS[fault]) return `"${fault}" is not a fault DeadFresh knows (${Object.keys(FAULTS).join(', ')}).`;
+  if (run.baseline[journey.name] && !hostList(run.baseline[journey.name].traffic, config).includes(host)) return `The normal "${journey.name}" journey did not contact ${host} this time, or the config leaves it out. Run deadfresh discover to see the hosts it contacts now.`;
   return `It was left out by the other filters (host or fault) given with it.`;
 }
 
@@ -420,10 +420,10 @@ async function runCase(env, kase, { journey, baselineCase = null, isBaseline, ma
     if (config.setup) await runCommand(config.setup, { cwd: config.cwd, env: appEnv, port, signal, name: 'The setup command' });
     if (signal.aborted) throw new Error('Cancelled');
     if (config.start) {
-      const file = config.configPath ? path.basename(config.configPath) : 'deadtest.config.mjs';
+      const file = config.configPath ? path.basename(config.configPath) : 'deadfresh.config.mjs';
       const inUseHint = config.port !== undefined
-        ? `Stop the other server (often your own dev server), or remove port from ${file} and use {port} in url and start, so DeadTest picks a free port.`
-        : `Stop the other server (often your own dev server), or use {port} in url and start in ${file}, so DeadTest picks a free port.`;
+        ? `Stop the other server (often your own dev server), or remove port from ${file} and use {port} in url and start, so DeadFresh picks a free port.`
+        : `Stop the other server (often your own dev server), or use {port} in url and start in ${file}, so DeadFresh picks a free port.`;
       app = await startProcess(config.start, { cwd: config.cwd, env: appEnv, port, readyUrl, readyTimeout: config.readyTimeout || 30000, signal, name: 'The app', inUseHint });
     } else {
       const ok = await waitUntilAsync(() => answers(readyUrl, 1500), config.readyTimeout || 30000, signal);
@@ -560,7 +560,7 @@ async function runCase(env, kase, { journey, baselineCase = null, isBaseline, ma
     if (!signal.aborted) {
       crashed = err;
       kase.error = String(err?.message || err);
-      kase.headline = `DeadTest could not run this case: ${errorText(err)}`;
+      kase.headline = `DeadFresh could not run this case: ${errorText(err)}`;
       kase.verdict = null;
       if (page) emit('end', kase.headline);
     }
