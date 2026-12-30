@@ -212,6 +212,9 @@ export async function trackPainted(context) {
   return { last: () => last };
 }
 
+/** The address as it may be saved: query strings and fragments carry login codes and tokens. */
+const plainUrl = (u) => String(u || '').split(/[?#]/)[0];
+
 /**
  * Observe the page as it stands. Samples twice ~700 ms apart: a busy indicator only counts if it is there both times.
  * Never throws; capped at about 2 x 2 s + gap even when the page is stuck loading.
@@ -232,5 +235,5 @@ export async function observePage(page, { now = () => 0, gapMs = SAMPLE_GAP_MS, 
     if (prev) last = { ...prev, url: last.url };
     busy = [STILL_LOADING, ...(prev ? [] : busy)];
   }
-  return { t, url: last.url, title: last.title, text: last.text, controls: last.controls, busy, messages: last.messages };
+  return { t, url: plainUrl(last.url), title: last.title, text: last.text, controls: last.controls, busy, messages: last.messages };
 }
