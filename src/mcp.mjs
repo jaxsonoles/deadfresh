@@ -37,10 +37,11 @@ const errorText = (s) => ({ content: [{ type: 'text', text: s }], isError: true 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function pageText(s, max = PAGE_TEXT_MAX) {
+/** Page text in an envelope it cannot close: a tag inside it is escaped, not removed, so the rest cannot join up into a new one. */
+export function pageText(s, max = PAGE_TEXT_MAX) {
   const t = String(s ?? '').replace(/\s+/g, ' ').trim();
   const cut = t.length > max ? `${t.slice(0, max)} ...` : t;
-  return `<page-text>${cut.replace(/<\/?page-text>/gi, '')}</page-text>`;
+  return `<page-text>${cut.replace(/<(?=\s*\/?\s*page-text)/gi, '&lt;')}</page-text>`;
 }
 
 /**

@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?
 
 /** Short, single-line error text without Playwright's call log. */
 export function errorText(err) {
-  let s = String(err?.message || err || 'failed');
+  let s = String(err?.message || err || 'failed').slice(0, 20_000);
   s = s.split(/\n\s*(Call log|=+ logs =+)/)[0];
   s = s.replace(/\u001b\[[0-9;]*m/g, '').replace(/\s+/g, ' ').trim();
   return s.length > 300 ? s.slice(0, 297) + '...' : s;

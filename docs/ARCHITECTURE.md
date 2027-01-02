@@ -160,7 +160,7 @@ Observation { completed, steps:[Step], traffic:[TrafficEntry], host, fault, reac
   appExited:boolean, appAnswers:boolean, custom:[{severity,title,detail}] }
 PageState { t, url, title, text, controls:number, busy:[string], messages:[string] }
 ```
-`text` = visible text, whitespace collapsed, max 8000 chars. `controls` = number of visible links, buttons, inputs, images.
+`url` has no query string or fragment. `text` = visible text, whitespace collapsed, max 8000 chars. `controls` = number of visible links, buttons, inputs, images.
 `busy` = short labels of visible busy indicators. `messages` = text of visible alert/status/error/notice elements.
 `final` = the last state seen before any reload. `appAnswers` is false only when nothing accepts connections at the
 `ready` address any more; a slow reply or an error page while the host is broken still counts as answering. The baseline Case also stores its `observation`, plus `seen`: the page text at the end of every step, so the checks know which words are new.

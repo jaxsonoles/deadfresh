@@ -736,7 +736,7 @@ export function fixPromptOf(cs, { configPath } = {}) {
     .slice().sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
   const steps = (c.steps || []).map((s) => `${s.name} ${s.status === 'ok' ? 'ok' : s.status === 'ok-on-retry' ? 'ok on retry' : s.status}${s.status === 'failed' && s.attempts > 1 ? ` after ${s.attempts} tries` : ''}`).join(', ');
   const failedStep = (c.steps || []).find((s) => s.status === 'failed');
-  const pageText = str(c.finalText).replace(/"""/g, '"').replace(/`/g, "'");
+  const pageText = str(c.finalText).replace(/"{3,}/g, '"').replace(/`/g, "'");
 
   const build = (maxReq, detailWords, errChars = 90, pageChars = 400) => {
     const page = clip(pageText, pageChars);
