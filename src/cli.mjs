@@ -285,7 +285,7 @@ export function githubSummary(run, diff, labels) {
   for (const k of run.cases || []) {
     const bad = k.verdict === 'fail' || k.status === 'crashed';
     if (!bad && k.verdict !== 'warn') continue;
-    rows.push(`| ${bad ? 'FAIL' : 'WARN'} | ${k.host} | ${labels[k.fault] || k.fault} | ${k.journey} | ${caseHeadline(k).replace(/\|/g, '\\|')} | ${status.get(k.id) || k.verdict} |`);
+    rows.push(`| ${bad ? 'FAIL' : 'WARN'} | ${k.host} | ${labels[k.fault] || k.fault} | ${k.journey} | ${caseHeadline(k).replace(/[\\|]/g, '\\$&')} | ${status.get(k.id) || k.verdict} |`);
   }
   const t = totalsOf(run);
   const lines = [`### DeadTest: ${run.name || ''}`, '', `${t.fail ?? 0} fail, ${t.warn ?? 0} warn, ${t.pass ?? 0} pass${t.crashed ? `, ${t.crashed} could not be tested` : ''}. ${diff.newFailures.length} new failure(s).`, ''];
